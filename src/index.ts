@@ -1,9 +1,9 @@
 import { Blockchain } from '@btc-vision/btc-runtime/runtime';
 import { revertOnError } from '@btc-vision/btc-runtime/runtime/abort/abort';
-import { BitcoinYieldBonds } from './contracts/BitcoinYieldBonds';
+import { PerpForge } from './contracts/PerpForge';
 
-Blockchain.contract = (): BitcoinYieldBonds => {
-    return new BitcoinYieldBonds();
+Blockchain.contract = (): PerpForge => {
+    return new PerpForge();
 };
 
 export * from '@btc-vision/btc-runtime/runtime/exports';
