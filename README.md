@@ -1,18 +1,17 @@
-# BTC Oracle Net — Decentralized Oracle Network on Bitcoin L1
+# BTC DEX — Automated Market Maker on Bitcoin L1
 
-First decentralized oracle network on Bitcoin L1. Stake BTC to register as an oracle node, submit USDT price feeds, earn rewards per report, and get slashed for inaccurate submissions. Powered by OP_NET smart contracts.
+First AMM DEX on Bitcoin L1. Constant product x·y=k formula. Swap tokens, provide liquidity, earn fees, and execute flash swaps — all on Bitcoin L1 via OP_NET smart contracts.
 
 ## Contract
-`opt1sqzmpa6regh8mtgkc34ds3nxrtz7pgspvrv8mp7qt`
+`opt1sqqhv2fkhmfn76zdkge4f0uxgreytpqvymq68nj9c`
 
 ## Features
-- Register as oracle node with BTC stake
-- Submit USDT price reports to any feed
-- Aggregate prices on-chain (average of all submissions)
-- Earn 10 sats per accepted report
-- Slash inaccurate oracles (stake + reputation penalty)
-- Claim accumulated rewards
-- Create new USDT price feeds on Bitcoin L1
+- x·y=k constant product AMM
+- Swap tokens with real-time price impact
+- Add/Remove liquidity — earn LP fees
+- Flash Swaps — borrow with zero collateral, repay in same block
+- Create new pools with custom fee tiers (0.01% to 1.00%)
+- AMM curve visualization in real-time
 
 ## Stack
 - Smart Contract: AssemblyScript → WASM · OP_NET Bitcoin L1
@@ -20,4 +19,4 @@ First decentralized oracle network on Bitcoin L1. Stake BTC to register as an or
 - Deploy: Vercel
 
 ## Live
-https://bitcoin-oracle.vercel.app
+https://bitcoin-dex.vercel.app

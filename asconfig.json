@@ -1,7 +1,7 @@
 {
     "targets": {
-        "btcoracle": {
-            "outFile": "build/BTCOracle.wasm"
+        "btcdex": {
+            "outFile": "build/BTCDex.wasm"
         }
     },
     "options": {

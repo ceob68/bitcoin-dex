@@ -1,9 +1,9 @@
 import { Blockchain } from '@btc-vision/btc-runtime/runtime';
 import { revertOnError } from '@btc-vision/btc-runtime/runtime/abort/abort';
-import { BTCOracle } from './contracts/BTCOracle';
+import { BTCDex } from './contracts/BTCDex';
 
-Blockchain.contract = (): BTCOracle => {
-    return new BTCOracle();
+Blockchain.contract = (): BTCDex => {
+    return new BTCDex();
 };
 
 export * from '@btc-vision/btc-runtime/runtime/exports';
