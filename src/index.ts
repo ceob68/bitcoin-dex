@@ -1,9 +1,9 @@
 import { Blockchain } from '@btc-vision/btc-runtime/runtime';
 import { revertOnError } from '@btc-vision/btc-runtime/runtime/abort/abort';
-import { PerpForge } from './contracts/PerpForge';
+import { BTCOracle } from './contracts/BTCOracle';
 
-Blockchain.contract = (): PerpForge => {
-    return new PerpForge();
+Blockchain.contract = (): BTCOracle => {
+    return new BTCOracle();
 };
 
 export * from '@btc-vision/btc-runtime/runtime/exports';

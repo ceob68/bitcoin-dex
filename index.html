@@ -1,1165 +1,924 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PerpForge — Perpetual Futures on Bitcoin L1</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BTC Oracle Net — Decentralized Oracle Network on Bitcoin L1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
-:root{--bg:#080B0F;--bg2:#0D1117;--bg3:#131920;--bg4:#1A2230;--bg5:#1F2937;--border:rgba(255,255,255,0.055);--border2:rgba(255,255,255,0.10);--text:#E6EAF0;--text2:#7A8499;--text3:#3D4A5C;--orange:#F7931A;--orange2:#FFB347;--og-dim:rgba(247,147,26,0.10);--og-glow:rgba(247,147,26,0.20);--green:#00C896;--green2:#00FFB2;--gn-dim:rgba(0,200,150,0.10);--red:#FF3D5A;--red2:#FF6B80;--rd-dim:rgba(255,61,90,0.10);--blue:#3B82F6;--moto:#FF6B35;--moto-dim:rgba(255,107,53,0.12);--pill:#A855F7;--pill-dim:rgba(168,85,247,0.12);--purple:#8B5CF6;--pu-dim:rgba(139,92,246,0.10);}
-*{box-sizing:border-box;margin:0;padding:0;}html{scroll-behavior:smooth;}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
-::-webkit-scrollbar{width:3px;height:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
-::selection{background:var(--og-dim);color:var(--orange);}
+:root{
+  --bg:#020508;--bg2:#060C12;--bg3:#0A1218;--bg4:#0F1A22;
+  --b2:rgba(255,255,255,0.04);
+  --blue:#00B4FF;--cyan:#00FFD4;--orange:#F7931A;
+  --green:#00E87A;--red:#FF3D5A;--yellow:#FFD60A;
+  --text:#DCE8F0;--muted:#5A7080;--muted2:#2E4050;
+  --font-d:'Orbitron',sans-serif;
+  --font-b:'Space Grotesk',sans-serif;
+  --font-m:'Share Tech Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:14px;line-height:1.5;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,180,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,255,0.025) 1px,transparent 1px);
+  background-size:60px 60px}
+.glow-l{position:fixed;top:0;left:0;width:500px;height:500px;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at top left,rgba(0,180,255,0.06) 0%,transparent 65%)}
+.glow-r{position:fixed;bottom:0;right:0;width:400px;height:400px;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at bottom right,rgba(0,255,212,0.04) 0%,transparent 65%)}
+.z1{position:relative;z-index:1}
 
-.ticker{position:fixed;top:0;left:0;right:0;z-index:300;height:26px;background:linear-gradient(90deg,#1a0a00,var(--orange),#1a0a00);overflow:hidden;}
-.ticker-track{display:flex;animation:scroll 50s linear infinite;white-space:nowrap;}
-.tick{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:#000;padding:0 18px;height:26px;display:flex;align-items:center;gap:5px;border-right:1px solid rgba(0,0,0,.15);flex-shrink:0;}
-.tick .up{color:#003300;font-weight:700;}.tick .dn{color:#330000;font-weight:700;}
-@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(2,5,8,0.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,180,255,0.15)}
+.hdr{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:16px;height:60px;padding:0 24px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0}
+.logo-hex{width:38px;height:38px;background:linear-gradient(135deg,#003A5C,#001A2E);border:1px solid var(--blue);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 0 20px rgba(0,180,255,0.3)}
+.logo-name{font-family:var(--font-d);font-size:14px;font-weight:700;letter-spacing:2px;color:var(--text)}
+.logo-name em{color:var(--blue);font-style:normal}
+.logo-sub{font-family:var(--font-m);font-size:9px;color:var(--muted);letter-spacing:1px;display:block;margin-top:1px}
+nav{display:flex;gap:2px;margin-left:16px}
+.nb{background:none;border:none;font-family:var(--font-m);font-size:11px;color:var(--muted);padding:7px 14px;
+  border-radius:4px;cursor:pointer;transition:all .2s;letter-spacing:1px;text-transform:uppercase}
+.nb:hover,.nb.on{color:var(--blue);background:rgba(0,180,255,0.07)}
+.hdr-right{display:flex;align-items:center;gap:14px;margin-left:auto}
+.hstat{display:flex;align-items:center;gap:7px;font-family:var(--font-m);font-size:11px;color:var(--muted)}
+.hstat b{color:var(--text)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:lp 1.5s infinite}
+@keyframes lp{0%,100%{transform:scale(1)}50%{transform:scale(1.4);opacity:.6}}
+.connect-btn{background:transparent;border:1px solid var(--blue);color:var(--blue);
+  font-family:var(--font-d);font-size:10px;font-weight:600;letter-spacing:1.5px;
+  padding:9px 20px;border-radius:4px;cursor:pointer;transition:all .2s}
+.connect-btn:hover{background:rgba(0,180,255,0.08);box-shadow:0 0 20px rgba(0,180,255,0.2)}
 
-nav{position:sticky;top:26px;z-index:200;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(8,11,15,0.94);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
-.nav-l{display:flex;align-items:center;gap:26px;}
-.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);}
-.logo-icon{width:28px;height:28px;background:var(--orange);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;}
-.logo-text{font-size:15px;font-weight:800;letter-spacing:-.03em;}
-.logo-text span{color:var(--orange);}
-.nav-links{display:flex;gap:3px;}
-.nl{padding:5px 11px;font-size:12px;font-weight:500;color:var(--text2);border-radius:6px;cursor:pointer;transition:all .15s;}
-.nl:hover,.nl.on{background:var(--bg3);color:var(--text);}
-.nav-r{display:flex;align-items:center;gap:9px;}
-.price-chip{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:5px 11px;}
-.pc-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.1em;}
-.pc-val{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;}
-.pc-chg{font-family:'JetBrains Mono',monospace;font-size:9px;}
-.pc-chg.up{color:var(--green);}.pc-chg.dn{color:var(--red);}
-.blk{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);padding:4px 9px;border-radius:6px;}
-.blk b{color:var(--green);}
-.btn-w{background:var(--orange);color:#000;border:none;padding:7px 16px;border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;}
-.btn-w:hover{background:var(--orange2);transform:translateY(-1px);}
-.btn-w.on{background:var(--gn-dim);color:var(--green);border:1px solid rgba(0,200,150,.3);}
+/* TICKER */
+.ticker-bar{height:30px;background:rgba(0,10,18,.98);border-bottom:1px solid rgba(0,180,255,.08);overflow:hidden;display:flex;align-items:center}
+.t-track{display:flex;animation:ts 50s linear infinite;white-space:nowrap}
+.t-item{display:flex;align-items:center;gap:8px;padding:0 24px;border-right:1px solid var(--b2);font-family:var(--font-m);font-size:10px;flex-shrink:0}
+.t-k{color:var(--muted2);text-transform:uppercase;letter-spacing:.8px}
+.t-v{color:var(--text)}.t-v.up{color:var(--blue)}.t-v.ok{color:var(--green)}
+@keyframes ts{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
-.token-pills{display:flex;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);padding:7px 16px;gap:6px;overflow-x:auto;}
-.tp-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.12em;margin-right:4px;white-space:nowrap;}
-.tok-pill{display:flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;transition:all .2s;flex-shrink:0;}
-.tok-pill:hover{border-color:rgba(247,147,26,.3);}
-.tok-pill.btc-p{border-color:rgba(247,147,26,.25);}
-.tok-pill.moto-p{border-color:rgba(255,107,53,.25);}
-.tok-pill.pill-p{border-color:rgba(168,85,247,.25);}
-.tok-icon{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;flex-shrink:0;}
-.tok-icon.btc-i{background:linear-gradient(135deg,#F7931A,#FFB347);}
-.tok-icon.moto-i{background:linear-gradient(135deg,#FF6B35,#FF9A6C);}
-.tok-icon.pill-i{background:linear-gradient(135deg,#A855F7,#D8B4FE);}
-.tok-name{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;}
-.tok-price{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text2);}
-.tok-chg{font-family:'JetBrains Mono',monospace;font-size:8px;padding:1px 4px;border-radius:3px;}
-.tok-chg.up{background:var(--gn-dim);color:var(--green);}.tok-chg.dn{background:var(--rd-dim);color:var(--red);}
-.tok-sep{width:1px;height:14px;background:var(--border);margin:0 2px;flex-shrink:0;}
-.contract-tag{margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0;}
+/* HERO */
+.hero{background:linear-gradient(180deg,rgba(0,180,255,.04) 0%,transparent 100%);border-bottom:1px solid rgba(0,180,255,.1);padding:32px 24px 28px}
+.hero-in{max-width:1440px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.hero-eyebrow{font-family:var(--font-m);font-size:10px;color:var(--blue);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.hero-title{font-family:var(--font-d);font-size:36px;font-weight:800;line-height:1.05;letter-spacing:1px;margin-bottom:8px}
+.hero-title em{color:var(--blue);font-style:normal}
+.hero-sub{font-family:var(--font-m);font-size:11px;color:var(--muted);letter-spacing:.5px;line-height:1.8}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(0,180,255,.1);
+  border:1px solid rgba(0,180,255,.15);border-radius:8px;overflow:hidden;min-width:560px}
+.kpi{background:var(--bg2);padding:16px 20px}
+.kpi-l{font-family:var(--font-m);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.kpi-v{font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--text);line-height:1}
+.kpi-v small{font-family:var(--font-m);font-size:10px;color:var(--blue);margin-left:6px;font-weight:400}
 
-.stats-ribbon{display:flex;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;}
-.sri{padding:10px 16px;border-right:1px solid var(--border);flex-shrink:0;}
-.sri-l{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
-.sri-v{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
-.sri-v.green{color:var(--green);}.sri-v.orange{color:var(--orange);}.sri-v.purple{color:var(--purple);}.sri-v.moto{color:var(--moto);}.sri-v.pill{color:var(--pill);}
+/* NETWORK MAP */
+.network-section{background:linear-gradient(180deg,rgba(0,180,255,.03) 0%,transparent 100%);border-bottom:1px solid var(--b2);padding:20px 24px}
+.network-in{max-width:1440px;margin:0 auto}
+.network-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.oracle-node{background:var(--bg2);border:1px solid var(--b2);border-radius:8px;padding:12px;text-align:center;transition:all .2s;cursor:pointer;position:relative}
+.oracle-node:hover{border-color:rgba(0,180,255,.25);transform:translateY(-2px)}
+.oracle-node.active{border-color:rgba(0,232,122,.2)}
+.oracle-node.active::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.on-hex{font-size:22px;margin-bottom:6px}
+.on-id{font-family:var(--font-d);font-size:9px;font-weight:600;color:var(--blue);letter-spacing:1px;margin-bottom:4px}
+.on-rep{font-family:var(--font-m);font-size:10px}
+.on-rep.hi{color:var(--green)}.on-rep.mid{color:var(--yellow)}.on-rep.lo{color:var(--red)}
+.on-stake{font-family:var(--font-m);font-size:9px;color:var(--muted);margin-top:2px}
 
-.app-grid{display:grid;grid-template-columns:1fr 330px;min-height:calc(100vh - 130px);}
-.main-col{background:var(--bg);display:flex;flex-direction:column;border-right:1px solid var(--border);}
-.side-col{background:var(--bg2);display:flex;flex-direction:column;overflow-y:auto;}
+/* MAIN */
+.wrap{max-width:1440px;margin:0 auto;padding:20px 24px}
+.main-grid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.nav-sec{display:none}.nav-sec.on{display:block}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-family:var(--font-d);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sec-title::before{content:'';width:2px;height:12px;background:var(--blue);border-radius:1px}
+.sec-badge{font-family:var(--font-m);font-size:9px;padding:3px 9px;border-radius:3px;background:rgba(0,180,255,.08);color:var(--blue);border:1px solid rgba(0,180,255,.15)}
 
-.mkt-bar{display:flex;align-items:center;border-bottom:1px solid var(--border);height:50px;overflow-x:auto;}
-.mkt-pair{display:flex;align-items:center;gap:9px;padding:0 16px;height:100%;border-right:1px solid var(--border);cursor:pointer;transition:background .15s;flex-shrink:0;}
-.mkt-pair.on,.mkt-pair:hover{background:var(--bg3);}
-.mkt-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;}
-.mkt-icon.btc{background:linear-gradient(135deg,#F7931A,#FFB347);}
-.mkt-icon.eth{background:linear-gradient(135deg,#627EEA,#8FA4FF);}
-.mkt-icon.moto{background:linear-gradient(135deg,#FF6B35,#FF9A6C);}
-.mkt-icon.pill{background:linear-gradient(135deg,#A855F7,#D8B4FE);}
-.mkt-name{font-size:12px;font-weight:700;}
-.mkt-p{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text2);}
-.mkt-info{display:flex;align-items:center;flex:1;overflow:hidden;}
-.mi{padding:0 12px;border-right:1px solid var(--border);flex-shrink:0;}
-.mi-l{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.1em;margin-bottom:2px;}
-.mi-v{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;}
-.mi-v.green{color:var(--green);}.mi-v.orange{color:var(--orange);}
+/* FEED CARDS */
+.feed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.feed-card{background:var(--bg2);border:1px solid var(--b2);border-radius:10px;overflow:hidden;transition:all .25s;animation:fadeUp .4s ease both}
+.feed-card:hover{border-color:rgba(0,180,255,.2);box-shadow:0 4px 24px rgba(0,0,0,.4)}
+.feed-card:nth-child(1){animation-delay:.04s}.feed-card:nth-child(2){animation-delay:.08s}
+.feed-card:nth-child(3){animation-delay:.12s}.feed-card:nth-child(4){animation-delay:.16s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fc-head{padding:14px 16px 12px;border-bottom:1px solid var(--b2);display:flex;align-items:center;justify-content:space-between}
+.fc-pair{font-family:var(--font-d);font-size:14px;font-weight:700;letter-spacing:1px}
+.fc-badge{font-family:var(--font-m);font-size:9px;padding:3px 8px;border-radius:3px;letter-spacing:.5px}
+.badge-live{background:rgba(0,232,122,.12);color:var(--green);border:1px solid rgba(0,232,122,.25)}
+.fc-price-row{padding:14px 16px 10px;display:flex;align-items:flex-end;gap:10px}
+.fc-price{font-family:var(--font-d);font-size:26px;font-weight:700;line-height:1;color:var(--text)}
+.fc-price.flash-up{animation:flUp .5s ease}
+.fc-price.flash-dn{animation:flDn .5s ease}
+@keyframes flUp{0%{color:var(--green)}100%{color:var(--text)}}
+@keyframes flDn{0%{color:var(--red)}100%{color:var(--text)}}
+.fc-change{font-family:var(--font-m);font-size:11px;padding-bottom:2px}
+.fc-change.pos{color:var(--green)}.fc-change.neg{color:var(--red)}
+.fc-chart{padding:0 16px 10px;height:48px}
+.fc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--b2);border-top:1px solid var(--b2)}
+.fcs{background:var(--bg2);padding:8px 12px}
+.fcs-l{font-family:var(--font-m);font-size:9px;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.fcs-v{font-family:var(--font-m);font-size:11px;color:var(--text)}
+.fcs-v.blue{color:var(--blue)}.fcs-v.green{color:var(--green)}
+.fc-agg{padding:8px 16px 10px;display:flex;align-items:center;gap:8px}
+.agg-bar{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.agg-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:2px;transition:width .6s ease}
+.agg-label,.agg-count{font-family:var(--font-m);font-size:10px;white-space:nowrap}
+.agg-label{color:var(--muted)}.agg-count{color:var(--blue)}
+.fc-submit{padding:12px 16px;border-top:1px solid var(--b2);display:flex;gap:8px}
+.fc-input{flex:1;background:var(--bg3);border:1px solid var(--b2);border-radius:5px;color:var(--text);font-family:var(--font-m);font-size:12px;padding:8px 10px;outline:none;transition:border-color .2s}
+.fc-input:focus{border-color:rgba(0,180,255,.35)}
+.fc-btn{background:rgba(0,180,255,.1);border:1px solid rgba(0,180,255,.25);color:var(--blue);font-family:var(--font-d);font-size:9px;font-weight:600;letter-spacing:1px;padding:8px 14px;border-radius:5px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.fc-btn:hover{background:rgba(0,180,255,.18)}
 
-.chart-tbar{display:flex;align-items:center;gap:2px;padding:6px 12px;border-bottom:1px solid var(--border);background:var(--bg2);flex-wrap:wrap;}
-.ct{padding:3px 9px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);background:transparent;border:1px solid transparent;border-radius:5px;cursor:pointer;transition:all .15s;letter-spacing:.06em;}
-.ct:hover{background:var(--bg4);color:var(--text);}
-.ct.on{background:var(--bg4);color:var(--text);border-color:var(--border2);}
-.ct-sep{width:1px;height:14px;background:var(--border);margin:0 3px;}
-
-.chart-wrap{position:relative;flex:1;min-height:280px;}
-.chart-canvas{width:100%;height:100%;display:block;}
-.chart-ov{position:absolute;top:12px;left:14px;pointer-events:none;}
-.co-price{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;letter-spacing:-.03em;}
-.co-price.up{color:var(--green);}.co-price.dn{color:var(--red);}
-.co-meta{display:flex;align-items:center;gap:7px;margin-top:3px;}
-.co-chg{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;}
-.co-chg.up{background:var(--gn-dim);color:var(--green);}.co-chg.dn{background:var(--rd-dim);color:var(--red);}
-.co-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);}
-.tf-badge{font-family:'JetBrains Mono',monospace;font-size:8px;background:var(--bg4);color:var(--orange);padding:2px 6px;border-radius:3px;border:1px solid var(--border);}
-
-.btm-tabs{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
-.bt{padding:8px 16px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
-.bt:hover,.bt.on{color:var(--text);border-bottom-color:var(--orange);}
-.btm-body{min-height:140px;}
-
-.ptable{width:100%;border-collapse:collapse;}
-.ptable th{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.1em;padding:7px 12px;border-bottom:1px solid var(--border);text-align:left;text-transform:uppercase;}
-.ptable td{font-family:'JetBrains Mono',monospace;font-size:10px;padding:7px 12px;border-bottom:1px solid var(--border);}
-.ptable tr:hover td{background:var(--bg3);}
-.pbadge{display:inline-flex;align-items:center;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;}
-.pbadge.long{background:var(--gn-dim);color:var(--green);}.pbadge.short{background:var(--rd-dim);color:var(--red);}
-.close-btn{background:var(--bg4);color:var(--text2);border:1px solid var(--border);padding:2px 8px;border-radius:4px;font-size:9px;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all .15s;}
-.close-btn:hover{background:var(--red);color:#fff;border-color:transparent;}
-
-.tp-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
-.tp-title{font-size:11px;font-weight:700;letter-spacing:.04em;}
-.side-toggle{display:flex;gap:2px;background:var(--bg3);border-radius:7px;padding:3px;}
-.st-btn{padding:5px 12px;font-size:11px;font-weight:700;border:none;border-radius:5px;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
-.st-btn.long{background:var(--gn-dim);color:var(--green);}
-.st-btn.long.on{background:var(--green);color:#000;}
-.st-btn.short{background:var(--rd-dim);color:var(--red);}
-.st-btn.short.on{background:var(--red);color:#fff;}
-.tp-body{padding:12px 14px;display:flex;flex-direction:column;gap:11px;flex-shrink:0;}
-
-.col-sel{display:flex;gap:3px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:3px;}
-.cs-tok{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 4px;border-radius:5px;cursor:pointer;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:10px;font-weight:600;color:var(--text2);transition:all .2s;}
-.cs-tok:hover{background:var(--bg4);color:var(--text);}
-.cs-tok.on.btc-s{background:var(--og-dim);color:var(--orange);border:1px solid rgba(247,147,26,.2);}
-.cs-tok.on.moto-s{background:var(--moto-dim);color:var(--moto);border:1px solid rgba(255,107,53,.2);}
-.cs-tok.on.pill-s{background:var(--pill-dim);color:var(--pill);border:1px solid rgba(168,85,247,.2);}
-.cs-ti{width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:900;flex-shrink:0;}
-.cs-ti.btc-i{background:linear-gradient(135deg,#F7931A,#FFB347);}
-.cs-ti.moto-i{background:linear-gradient(135deg,#FF6B35,#FF9A6C);}
-.cs-ti.pill-i{background:linear-gradient(135deg,#A855F7,#D8B4FE);}
-
-.ot-bar{display:flex;gap:2px;background:var(--bg3);border-radius:6px;padding:3px;}
-.ot{flex:1;padding:5px;font-size:10px;font-weight:600;border:none;border-radius:4px;cursor:pointer;background:transparent;color:var(--text2);font-family:'Inter',sans-serif;transition:all .15s;}
-.ot.on{background:var(--bg4);color:var(--text);}
-
-.f{display:flex;flex-direction:column;gap:5px;}
-.fl{display:flex;justify-content:space-between;font-size:9px;color:var(--text3);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;}
-.fl .r{color:var(--orange);}
-.fi{display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;gap:7px;transition:border-color .2s;}
-.fi:focus-within{border-color:rgba(247,147,26,.3);}
-.fi input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;}
-.fi input::placeholder{color:var(--text3);}
-.fsym{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--orange);}
-.fsym.moto-c{color:var(--moto);}.fsym.pill-c{color:var(--pill);}
-.fmx{background:var(--og-dim);color:var(--orange);border:1px solid rgba(247,147,26,.2);font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 6px;border-radius:3px;cursor:pointer;}
-
-.lev-w{display:flex;flex-direction:column;gap:6px;}
-.lev-top{display:flex;justify-content:space-between;}
-.lev-lbl{font-size:9px;color:var(--text3);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;}
-.lev-n{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--orange);}
-.lev-s{width:100%;-webkit-appearance:none;appearance:none;height:3px;border-radius:2px;background:var(--bg4);outline:none;cursor:pointer;}
-.lev-s::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--orange);cursor:pointer;border:2px solid var(--bg);}
-.lev-ms{display:flex;justify-content:space-between;}
-.lev-m{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);cursor:pointer;}
-.lev-m:hover{color:var(--orange);}
-
-.info-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;}
-.ir{display:flex;justify-content:space-between;align-items:center;padding:3px 0;}
-.ir+.ir{border-top:1px solid var(--border);}
-.ik{font-size:10px;color:var(--text2);}
-.iv{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;}
-.iv.green{color:var(--green);}.iv.red{color:var(--red);}.iv.orange{color:var(--orange);}.iv.purple{color:var(--purple);}.iv.moto{color:var(--moto);}.iv.pill{color:var(--pill);}
-
-.liq-box{background:rgba(255,61,90,.05);border:1px solid rgba(255,61,90,.15);border-radius:7px;padding:7px 11px;display:flex;justify-content:space-between;align-items:center;}
-.lb-l{font-size:10px;color:var(--red2);}
-.lb-v{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--red);}
-
-.exec{width:100%;padding:12px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
-.exec.long{background:var(--green);color:#000;}
-.exec.long:hover{background:var(--green2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,200,150,.25);}
-.exec.short{background:var(--red);color:#fff;}
-.exec.short:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,61,90,.25);}
-.exec:disabled{opacity:.3;cursor:not-allowed;transform:none;}
-
-.ob-section{border-top:1px solid var(--border);flex-shrink:0;}
-.ob-head-row{padding:8px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
-.ob-title{font-size:10px;font-weight:600;color:var(--text2);letter-spacing:.04em;}
-.ob-cols{display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px 12px 2px;}
-.ob-col{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.1em;}
-.ob-r{display:grid;grid-template-columns:1fr 1fr 1fr;padding:2px 12px;position:relative;cursor:pointer;}
-.ob-r:hover{background:var(--bg4);}
-.ob-bar{position:absolute;right:0;top:0;bottom:0;opacity:.1;z-index:0;}
-.ob-bar.a{background:var(--red);}.ob-bar.b{background:var(--green);}
-.ob-r span{font-family:'JetBrains Mono',monospace;font-size:10px;position:relative;z-index:1;}
-.ob-r span.a{color:var(--red);}.ob-r span.b{color:var(--green);}
-.ob-r span.q{color:var(--text2);}
-.ob-mid-row{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;background:var(--bg3);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
-.ob-mid-p{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
-.ob-mid-p.up{color:var(--green);}.ob-mid-p.dn{color:var(--red);}
-.ob-spr{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);}
-
-.tf-section{border-top:1px solid var(--border);flex:1;}
-.tf-body{max-height:180px;overflow-y:auto;}
-.tf-cols{display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px 12px 2px;}
-.tf-col{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.1em;}
-.tf-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:3px 12px;animation:fi .3s ease;}
-@keyframes fi{from{opacity:0;background:rgba(247,147,26,.04)}to{opacity:1;background:transparent}}
-.tf-row span{font-family:'JetBrains Mono',monospace;font-size:10px;}
-.tf-row .buy{color:var(--green);}.tf-row .sell{color:var(--red);}.tf-row .g{color:var(--text3);}
-
-.tok-cards{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-top:1px solid var(--border);}
-.tok-card{background:var(--bg2);padding:10px 12px;}
-.tc-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
-.tc-ico{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
-.tc-ico.moto-i{background:linear-gradient(135deg,#FF6B35,#FF9A6C);}
-.tc-ico.pill-i{background:linear-gradient(135deg,#A855F7,#D8B4FE);}
-.tc-name{font-size:11px;font-weight:700;}
-.tc-rows{display:flex;flex-direction:column;gap:2px;}
-.tc-row{display:flex;justify-content:space-between;}
-.tc-l{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);}
-.tc-v{font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:600;}
-.tc-v.moto{color:var(--moto);}.tc-v.pill{color:var(--pill);}
-
-.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;color:var(--text3);}
-.empty-i{font-size:24px;margin-bottom:8px;opacity:.4;}
-.empty-t{font-size:10px;text-align:center;line-height:1.6;}
-
-.page{display:none;}.page.on{display:block;}
-
-.hero-wrap{max-width:1080px;margin:0 auto;padding:52px 24px 36px;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;}
-.h-tag{display:inline-flex;align-items:center;gap:7px;background:var(--og-dim);border:1px solid rgba(247,147,26,.2);border-radius:100px;padding:4px 12px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--orange);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;}
-.h-dot{width:5px;height:5px;border-radius:50%;background:var(--orange);animation:blink 1.4s infinite;}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-.hero h1{font-size:46px;font-weight:800;line-height:1.04;letter-spacing:-.04em;margin-bottom:14px;}
-.hero h1 em{font-style:normal;color:var(--orange);}
-.hero-sub{font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:24px;}
-.hero-btns{display:flex;gap:9px;}
-.btn-p{background:var(--orange);color:#000;border:none;padding:10px 20px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;}
-.btn-p:hover{background:var(--orange2);transform:translateY(-2px);}
-.btn-g{background:transparent;color:var(--text);border:1px solid var(--border2);padding:10px 20px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
-.btn-g:hover{border-color:var(--orange);color:var(--orange);}
-.hero-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
-.hm{background:var(--bg2);padding:18px;}
-.hm-l{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;}
-.hm-v{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;letter-spacing:-.03em;}
-.hm-v.orange{color:var(--orange);}.hm-v.green{color:var(--green);}.hm-v.moto{color:var(--moto);}.hm-v.pill{color:var(--pill);}
-.hm-s{font-size:10px;color:var(--text3);margin-top:2px;}
-
-.feat-wrap{max-width:1080px;margin:0 auto;padding:0 24px 52px;}
-.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
-.sec-lbl{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;}
-.sec-line{flex:1;height:1px;background:var(--border);}
-.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
-.fc{background:var(--bg2);padding:20px 16px;}
-.fc-n{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--orange);letter-spacing:.12em;margin-bottom:8px;}
-.fc-n.moto-c{color:var(--moto);}.fc-n.pill-c{color:var(--pill);}
-.fc-i{font-size:22px;margin-bottom:9px;}
-.fc-t{font-size:13px;font-weight:700;margin-bottom:6px;}
-.fc-d{font-size:11px;color:var(--text2);line-height:1.65;}
-
-.lp-wrap{max-width:1080px;margin:0 auto;padding:40px 24px 52px;}
-.lp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
-.lp-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:20px;}
-.lpc-i{font-size:22px;margin-bottom:9px;}
-.lpc-t{font-size:14px;font-weight:700;margin-bottom:6px;}
-.lpc-d{font-size:11px;color:var(--text2);line-height:1.65;margin-bottom:12px;}
-.lpc-v{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;}
-.lpc-v.green{color:var(--green);}.lpc-v.orange{color:var(--orange);}.lpc-v.purple{color:var(--purple);}
-.lpc-s{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.12em;margin-top:3px;}
-.lp-forms{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.lp-form{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:18px;display:flex;flex-direction:column;gap:11px;}
-.lp-form-title{font-size:12px;font-weight:700;}
-.lp-tabs{display:flex;gap:2px;background:var(--bg3);border-radius:6px;padding:3px;}
-.lpt{flex:1;padding:5px;font-size:10px;font-weight:600;border:none;border-radius:4px;cursor:pointer;background:transparent;color:var(--text2);font-family:'Inter',sans-serif;transition:all .15s;}
-.lpt.on{background:var(--bg4);color:var(--text);}
-
-.lb-wrap{max-width:860px;margin:0 auto;padding:40px 24px;}
-.lb-table{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
-
-.cs-bar{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
-.cs-inner{max-width:1200px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
-.cs-it{display:flex;align-items:center;gap:6px;}
-.cs-l{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;}
-.cs-v{font-family:'JetBrains Mono',monospace;font-size:10px;}
-.cs-v.orange{color:var(--orange);cursor:pointer;}.cs-v.orange:hover{text-decoration:underline;}
-.cs-v.green{color:var(--green);}.cs-v.moto{color:var(--moto);}.cs-v.pill{color:var(--pill);}
-.cs-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;}
-
-footer{border-top:1px solid var(--border);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;}
-.fb{font-size:11px;font-weight:700;color:var(--text3);}
-.fb span{color:var(--orange);}
-.fls{display:flex;gap:16px;}
-.fl-a{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);text-decoration:none;letter-spacing:.06em;transition:color .2s;}
-.fl-a:hover{color:var(--orange);}
-
-.toasts{position:fixed;bottom:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px;}
-.toast{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:8px;max-width:300px;box-shadow:0 8px 28px rgba(0,0,0,.7);animation:ti .3s ease;}
-.toast.ok{border-color:rgba(0,200,150,.25);}.toast.err{border-color:rgba(255,61,90,.25);}.toast.info{border-color:rgba(247,147,26,.25);}
-.t-i{font-size:12px;}.t-m{font-size:11px;line-height:1.45;}
-@keyframes ti{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
-
-@media(max-width:960px){.app-grid{grid-template-columns:1fr;}.hero-wrap{grid-template-columns:1fr;}.feat-grid{grid-template-columns:1fr 1fr;}.lp-cards{grid-template-columns:1fr;}.lp-forms{grid-template-columns:1fr;}.tok-cards{grid-template-columns:1fr;}}
+/* RIGHT PANEL */
+.rpanel{display:flex;flex-direction:column;gap:12px}
+.pbox{background:var(--bg2);border:1px solid var(--b2);border-radius:10px;overflow:hidden}
+.pbox-hdr{padding:13px 18px;border-bottom:1px solid var(--b2);display:flex;align-items:center;justify-content:space-between}
+.pbox-title{font-family:var(--font-d);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase}
+.pbox-badge{font-family:var(--font-m);font-size:9px;padding:3px 8px;border-radius:3px}
+.pbox-badge.blue{background:rgba(0,180,255,.1);color:var(--blue);border:1px solid rgba(0,180,255,.2)}
+.pbox-badge.green{background:rgba(0,232,122,.1);color:var(--green);border:1px solid rgba(0,232,122,.2)}
+.tabs{display:flex;border-bottom:1px solid var(--b2)}
+.tab{flex:1;background:none;border:none;font-family:var(--font-m);font-size:10px;color:var(--muted);padding:11px 8px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase;letter-spacing:.8px}
+.tab:hover{color:var(--text)}.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tc{display:none;padding:16px 18px}.tc.on{display:block}
+.field{margin-bottom:13px}
+.fl{font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.fl span{color:var(--muted2)}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--b2);border-radius:5px;color:var(--text);font-family:var(--font-m);font-size:13px;padding:10px 44px 10px 12px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:rgba(0,180,255,.35)}.fi.sm{font-size:12px;padding:9px 12px}
+.fi-wrap{position:relative}
+.fi-unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--font-m);font-size:10px;color:var(--blue)}
+.preview-box{background:var(--bg3);border:1px solid rgba(0,180,255,.12);border-radius:7px;padding:12px;margin-bottom:13px}
+.pv-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(0,180,255,.05)}
+.pv-row:last-child{border-bottom:none}
+.pv-k{font-family:var(--font-m);font-size:10px;color:var(--muted)}
+.pv-v{font-family:var(--font-m);font-size:11px;color:var(--text)}
+.pv-v.blue{color:var(--blue)}.pv-v.green{color:var(--green)}.pv-v.red{color:var(--red)}
+.btn{width:100%;border:none;font-family:var(--font-d);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:13px;border-radius:5px;cursor:pointer;transition:all .2s;margin-top:4px}
+.btn-blue{background:linear-gradient(135deg,rgba(0,180,255,.2),rgba(0,180,255,.1));border:1px solid var(--blue);color:var(--blue)}
+.btn-blue:hover{box-shadow:0 0 24px rgba(0,180,255,.2)}
+.btn-green{background:linear-gradient(135deg,rgba(0,232,122,.15),rgba(0,232,122,.08));border:1px solid var(--green);color:var(--green)}
+.btn-red{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn-red:hover{background:rgba(255,61,90,.08)}
+.s-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.s-row:last-child{border-bottom:none}
+.s-k{font-family:var(--font-m);font-size:10px;color:var(--muted)}
+.s-v{font-family:var(--font-m);font-size:11px;color:var(--text)}
+.s-v.b{color:var(--blue)}.s-v.g{color:var(--green)}.s-v.r{color:var(--red)}.s-v.y{color:var(--yellow)}
+.rep-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:3px}
+.rep-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.rep-fill.hi{background:linear-gradient(90deg,var(--green),#00FFB2)}
+.rep-fill.mid{background:linear-gradient(90deg,var(--yellow),#FFEC60)}
+.rep-fill.lo{background:linear-gradient(90deg,var(--red),#FF8066)}
+.contract-chip{display:flex;align-items:center;gap:9px;background:var(--bg3);border:1px solid rgba(0,180,255,.12);border-radius:6px;padding:10px 14px;cursor:pointer;transition:all .2s}
+.contract-chip:hover{border-color:rgba(0,180,255,.25)}
+.chip-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex-shrink:0}
+.chip-addr{font-family:var(--font-m);font-size:10px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-copy{font-size:12px;color:var(--muted2)}
+.ai-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.ai-item:last-child{border-bottom:none}
+.ai-icon{width:28px;height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:var(--bg3)}
+.ai-text{flex:1}
+.ai-title{font-family:var(--font-m);font-size:11px;color:var(--text)}
+.ai-sub{font-family:var(--font-m);font-size:10px;color:var(--muted);margin-top:2px}
+.an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.an-card{background:var(--bg2);border:1px solid var(--b2);border-radius:8px;padding:16px 18px}
+.an-l{font-family:var(--font-m);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.an-v{font-family:var(--font-d);font-size:22px;font-weight:700;color:var(--text)}
+.an-v small{font-family:var(--font-m);font-size:10px;color:var(--blue);margin-left:6px}
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--bg2);border:1px solid rgba(0,180,255,.25);border-radius:8px;padding:14px 18px;box-shadow:0 8px 40px rgba(0,0,0,.6);transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-title{font-family:var(--font-d);font-size:11px;font-weight:600;letter-spacing:1px;margin-bottom:4px}
+.toast-msg{font-family:var(--font-m);font-size:10px;color:var(--muted);line-height:1.5}
+footer{background:var(--bg2);border-top:1px solid var(--b2);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:40px}
+.ft-l{font-family:var(--font-m);font-size:10px;color:var(--muted)}.ft-l em{color:var(--blue);font-style:normal}
+.ft-links{display:flex;gap:20px}
+.ft-links a{font-family:var(--font-m);font-size:10px;color:var(--muted);text-decoration:none;transition:color .2s}
+.ft-links a:hover{color:var(--blue)}
+@media(max-width:1100px){.main-grid{grid-template-columns:1fr}.kpi-grid{min-width:unset;grid-template-columns:repeat(2,1fr)}.network-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+<div class="glow-l"></div>
+<div class="glow-r"></div>
 
-<div class="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00B4FF" stop-opacity="0.4"/><stop offset="100%" stop-color="#00B4FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00B4FF" stop-opacity="0.4"/><stop offset="100%" stop-color="#00B4FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00B4FF" stop-opacity="0.4"/><stop offset="100%" stop-color="#00B4FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00B4FF" stop-opacity="0.4"/><stop offset="100%" stop-color="#00B4FF" stop-opacity="0"/></linearGradient>
+  </defs>
+</svg>
 
-<nav>
-  <div class="nav-l">
-    <a class="logo" href="#"><div class="logo-icon">⚡</div><div class="logo-text">Perp<span>Forge</span></div></a>
-    <div class="nav-links">
-      <div class="nl on" onclick="showPage('trade',this)">Trade</div>
-      <div class="nl" onclick="showPage('liquidity',this)">Liquidity</div>
-      <div class="nl" onclick="showPage('leaderboard',this)">Leaderboard</div>
-      <div class="nl" onclick="showPage('about',this)">About</div>
+<!-- HEADER -->
+<header class="z1">
+  <div class="hdr">
+    <a class="logo" href="#">
+      <div class="logo-hex">◈</div>
+      <div>
+        <div class="logo-name"><em>BTC</em> ORACLE NET</div>
+        <span class="logo-sub">DECENTRALIZED · TRUSTLESS · BITCOIN L1</span>
+      </div>
+    </a>
+    <nav>
+      <button class="nb on" onclick="showSec(this,'sec-feeds')">Feeds</button>
+      <button class="nb" onclick="showSec(this,'sec-oracles')">Oracles</button>
+      <button class="nb" onclick="showSec(this,'sec-register')">Register</button>
+      <button class="nb" onclick="showSec(this,'sec-analytics')">Analytics</button>
+    </nav>
+    <div class="hdr-right">
+      <div class="hstat"><div class="live-dot"></div><span style="color:var(--green);font-size:10px;letter-spacing:1px">LIVE</span></div>
+      <div class="hstat">BTC/USDT <b id="hdr-price">84,231</b></div>
+      <div class="hstat">BLOCK <b id="hdr-block">878,241</b></div>
+      <button class="connect-btn" id="connect-btn" onclick="connectWallet()">CONNECT WALLET</button>
     </div>
   </div>
-  <div class="nav-r">
-    <div class="price-chip">
-      <div><div class="pc-lbl">BTC/USDT</div><div class="pc-val" id="navP">$84,231.50</div></div>
-      <div class="pc-chg up" id="navC">+2.34%</div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-bar z1"><div class="t-track" id="ticker"></div></div>
+
+<!-- HERO -->
+<div class="hero z1">
+  <div class="hero-in">
+    <div>
+      <div class="hero-eyebrow">First Oracle Network on Bitcoin L1</div>
+      <div class="hero-title"><em>BTC</em> ORACLE<br/>NETWORK</div>
+      <div class="hero-sub">Stake BTC · Submit USDT Prices · Earn Rewards<br/>Decentralized price feeds secured by economic incentives · Powered by OP_NET</div>
     </div>
-    <div class="blk">BLOCK <b id="navB">878,241</b></div>
-    <button class="btn-w" id="walletBtn" onclick="connectWallet()">CONNECT WALLET</button>
-  </div>
-</nav>
-
-<!-- TRADE PAGE -->
-<div class="page on" id="page-trade">
-
-  <div class="token-pills">
-    <div class="tp-lbl">OP_20 TOKENS:</div>
-    <div class="tok-pill btc-p">
-      <div class="tok-icon btc-i">₿</div>
-      <span class="tok-name" style="color:var(--orange)">BTC</span>
-      <span class="tok-price" id="pillBTC">$84,231</span>
-      <span class="tok-chg up" id="pillBTCc">+2.34%</span>
-    </div>
-    <div class="tok-sep"></div>
-    <div class="tok-pill moto-p" onclick="selectMarket('MOTO')">
-      <div class="tok-icon moto-i">🏍</div>
-      <span class="tok-name" style="color:var(--moto)">MOTO</span>
-      <span class="tok-price" id="pillMOTO">$0.4821</span>
-      <span class="tok-chg up" id="pillMOTOc">+8.12%</span>
-    </div>
-    <div class="tok-pill pill-p" onclick="selectMarket('PILL')">
-      <div class="tok-icon pill-i">💊</div>
-      <span class="tok-name" style="color:var(--pill)">PILL</span>
-      <span class="tok-price" id="pillPILL">$0.1337</span>
-      <span class="tok-chg dn" id="pillPILLc">-3.20%</span>
-    </div>
-    <div class="contract-tag">
-      <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);">CONTRACT:</span>
-      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--orange);cursor:pointer;" onclick="copyC()">opt1sqqwvz...9j4spygg73dd0</span>
-      <span style="font-family:'JetBrains Mono',monospace;font-size:8px;background:var(--gn-dim);color:var(--green);padding:2px 6px;border-radius:4px;">✓ LIVE</span>
-    </div>
-  </div>
-
-  <div class="stats-ribbon">
-    <div class="sri"><div class="sri-l">Mark Price</div><div class="sri-v orange" id="srMark">$84,231.50</div></div>
-    <div class="sri"><div class="sri-l">24h Volume</div><div class="sri-v">$4.28M</div></div>
-    <div class="sri"><div class="sri-l">Open Interest</div><div class="sri-v" id="srOI">$0</div></div>
-    <div class="sri"><div class="sri-l">MOTO/USDT</div><div class="sri-v moto" id="srMOTO">$0.4821</div></div>
-    <div class="sri"><div class="sri-l">PILL/USDT</div><div class="sri-v pill" id="srPILL">$0.1337</div></div>
-    <div class="sri"><div class="sri-l">Funding Rate</div><div class="sri-v green" id="srFund">+0.0100%</div></div>
-    <div class="sri"><div class="sri-l">Pool TVL</div><div class="sri-v purple" id="srTVL">$0</div></div>
-    <div class="sri"><div class="sri-l">Protocol Fee</div><div class="sri-v">0.10%</div></div>
-  </div>
-
-  <div class="app-grid">
-    <div class="main-col">
-      <!-- MARKET BAR -->
-      <div class="mkt-bar">
-        <div class="mkt-pair on" id="pair-BTC" onclick="selectMarket('BTC')">
-          <div class="mkt-icon btc">₿</div>
-          <div><div class="mkt-name">BTC/USDT</div><div class="mkt-p" id="mktBTC">$84,231.50</div></div>
-        </div>
-        <div class="mkt-pair" id="pair-ETH" onclick="selectMarket('ETH')">
-          <div class="mkt-icon eth">Ξ</div>
-          <div><div class="mkt-name">ETH/USDT</div><div class="mkt-p" id="mktETH">$3,241.20</div></div>
-        </div>
-        <div class="mkt-pair" id="pair-MOTO" onclick="selectMarket('MOTO')">
-          <div class="mkt-icon moto">🏍</div>
-          <div><div class="mkt-name">MOTO/USDT</div><div class="mkt-p" id="mktMOTO">$0.4821</div></div>
-        </div>
-        <div class="mkt-pair" id="pair-PILL" onclick="selectMarket('PILL')">
-          <div class="mkt-icon pill">💊</div>
-          <div><div class="mkt-name">PILL/USDT</div><div class="mkt-p" id="mktPILL">$0.1337</div></div>
-        </div>
-        <div class="mkt-info">
-          <div class="mi"><div class="mi-l">24h High</div><div class="mi-v" id="miHigh">$85,420</div></div>
-          <div class="mi"><div class="mi-l">24h Low</div><div class="mi-v" id="miLow">$82,100</div></div>
-          <div class="mi"><div class="mi-l">24h Change</div><div class="mi-v green" id="miChg">+2.34%</div></div>
-          <div class="mi"><div class="mi-l">Max Lev</div><div class="mi-v orange">50×</div></div>
-        </div>
-      </div>
-
-      <!-- CHART TOOLBAR -->
-      <div class="chart-tbar" id="chartTbar">
-        <!-- timeframe buttons -->
-        <button class="ct" data-tf="1m" onclick="setTF('1m',this)">1m</button>
-        <button class="ct" data-tf="5m" onclick="setTF('5m',this)">5m</button>
-        <button class="ct on" data-tf="15m" onclick="setTF('15m',this)">15m</button>
-        <button class="ct" data-tf="1h" onclick="setTF('1h',this)">1h</button>
-        <button class="ct" data-tf="4h" onclick="setTF('4h',this)">4h</button>
-        <button class="ct" data-tf="1D" onclick="setTF('1D',this)">1D</button>
-        <div class="ct-sep"></div>
-        <!-- chart type buttons -->
-        <button class="ct on" data-ct="candles" onclick="setChartType('candles',this)">Candles</button>
-        <button class="ct" data-ct="line" onclick="setChartType('line',this)">Line</button>
-        <button class="ct" data-ct="area" onclick="setChartType('area',this)">Area</button>
-      </div>
-
-      <div class="chart-wrap">
-        <div class="chart-ov">
-          <div class="co-price up" id="cPrice">$84,231.50</div>
-          <div class="co-meta">
-            <div class="co-chg up" id="cChg">▲ +$1,928.40 (+2.34%)</div>
-            <div class="co-time" id="cTime"></div>
-            <div class="tf-badge" id="tfBadge">15m · Candles</div>
-          </div>
-        </div>
-        <canvas class="chart-canvas" id="chartCanvas"></canvas>
-      </div>
-
-      <!-- TOKEN CARDS -->
-      <div class="tok-cards">
-        <div class="tok-card">
-          <div class="tc-head"><div class="tc-ico moto-i">🏍</div><span class="tc-name" style="color:var(--moto)">MOTO — OP_20</span></div>
-          <div class="tc-rows">
-            <div class="tc-row"><span class="tc-l">Price</span><span class="tc-v moto" id="tcMOTOp">$0.4821</span></div>
-            <div class="tc-row"><span class="tc-l">24h Change</span><span class="tc-v moto">+8.12%</span></div>
-            <div class="tc-row"><span class="tc-l">Market Cap</span><span class="tc-v moto">$4.82M</span></div>
-            <div class="tc-row"><span class="tc-l">Collateral</span><span class="tc-v moto">✓ YES</span></div>
-          </div>
-        </div>
-        <div class="tok-card">
-          <div class="tc-head"><div class="tc-ico pill-i">💊</div><span class="tc-name" style="color:var(--pill)">PILL — OP_20</span></div>
-          <div class="tc-rows">
-            <div class="tc-row"><span class="tc-l">Price</span><span class="tc-v pill" id="tcPILLp">$0.1337</span></div>
-            <div class="tc-row"><span class="tc-l">24h Change</span><span class="tc-v pill">-3.20%</span></div>
-            <div class="tc-row"><span class="tc-l">Market Cap</span><span class="tc-v pill">$1.34M</span></div>
-            <div class="tc-row"><span class="tc-l">Collateral</span><span class="tc-v pill">✓ YES</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- BOTTOM TABS -->
-      <div class="btm-tabs">
-        <div class="bt on" onclick="switchBtm('positions',this)">Positions (<span id="posCount">0</span>)</div>
-        <div class="bt" onclick="switchBtm('orders',this)">Open Orders</div>
-        <div class="bt" onclick="switchBtm('history',this)">Trade History</div>
-      </div>
-      <div class="btm-body">
-        <div id="btm-positions">
-          <table class="ptable"><thead><tr><th>Market</th><th>Side</th><th>Size</th><th>Collateral</th><th>Entry</th><th>Mark</th><th>Liq Price</th><th>PnL</th><th></th></tr></thead>
-          <tbody id="posBody"><tr><td colspan="9"><div class="empty"><div class="empty-i">📭</div><div class="empty-t">No open positions.</div></div></td></tr></tbody></table>
-        </div>
-        <div id="btm-orders" style="display:none"><div class="empty"><div class="empty-i">📋</div><div class="empty-t">No open orders.</div></div></div>
-        <div id="btm-history" style="display:none">
-          <table class="ptable"><thead><tr><th>Time</th><th>Market</th><th>Side</th><th>Size</th><th>Entry</th><th>Exit</th><th>PnL</th></tr></thead>
-          <tbody id="histBody"></tbody></table>
-        </div>
-      </div>
-    </div>
-
-    <!-- SIDE PANEL -->
-    <div class="side-col">
-      <div class="tp-head">
-        <div class="tp-title">NEW POSITION — <span id="activeMktLbl" style="color:var(--orange)">BTC/USDT</span></div>
-        <div class="side-toggle">
-          <button class="st-btn long on" onclick="setSide('long',this)">LONG</button>
-          <button class="st-btn short" onclick="setSide('short',this)">SHORT</button>
-        </div>
-      </div>
-      <div class="tp-body">
-        <div class="ot-bar">
-          <button class="ot on" onclick="setOT(this)">Market</button>
-          <button class="ot" onclick="setOT(this)">Limit</button>
-          <button class="ot" onclick="setOT(this)">Stop</button>
-        </div>
-        <div>
-          <div class="fl" style="margin-bottom:5px"><span>COLLATERAL TOKEN</span></div>
-          <div class="col-sel">
-            <button class="cs-tok on btc-s" id="colBTC" onclick="setCollateral('BTC',this)"><div class="cs-ti btc-i">₿</div>BTC</button>
-            <button class="cs-tok moto-s" id="colMOTO" onclick="setCollateral('MOTO',this)"><div class="cs-ti moto-i">🏍</div>MOTO</button>
-            <button class="cs-tok pill-s" id="colPILL" onclick="setCollateral('PILL',this)"><div class="cs-ti pill-i">💊</div>PILL</button>
-          </div>
-        </div>
-        <div class="f">
-          <div class="fl"><span>COLLATERAL AMOUNT</span><span class="r">Bal: <span id="userBal">—</span></span></div>
-          <div class="fi">
-            <input type="number" id="marginIn" placeholder="0.000" step="0.001" oninput="calcTrade()">
-            <button class="fmx" onclick="setMax()">MAX</button>
-            <div class="fsym" id="colSymLbl">BTC</div>
-          </div>
-        </div>
-        <div class="lev-w">
-          <div class="lev-top"><div class="lev-lbl">LEVERAGE</div><div class="lev-n" id="levN">10×</div></div>
-          <input type="range" class="lev-s" id="levS" min="2" max="50" value="10" oninput="onLev(this.value)">
-          <div class="lev-ms">
-            <span class="lev-m" onclick="setLev(2)">2×</span>
-            <span class="lev-m" onclick="setLev(5)">5×</span>
-            <span class="lev-m" onclick="setLev(10)">10×</span>
-            <span class="lev-m" onclick="setLev(25)">25×</span>
-            <span class="lev-m" onclick="setLev(50)">50×</span>
-          </div>
-        </div>
-        <div class="info-box">
-          <div class="ir"><span class="ik">Market</span><span class="iv orange" id="infoMkt">BTC/USDT</span></div>
-          <div class="ir"><span class="ik">Position Size (USD)</span><span class="iv orange" id="posSz">$0.00</span></div>
-          <div class="ir"><span class="ik">Entry Price</span><span class="iv" id="entryP">$84,231.50</span></div>
-          <div class="ir"><span class="ik">Open Fee (0.10%)</span><span class="iv" id="feeP">—</span></div>
-          <div class="ir"><span class="ik">Collateral → USD</span><span class="iv green" id="colUSD">—</span></div>
-          <div class="ir"><span class="ik">Funding Rate</span><span class="iv green">+0.0100% / day</span></div>
-        </div>
-        <div class="liq-box">
-          <span class="lb-l">⚠ Liquidation Price</span>
-          <span class="lb-v" id="liqP">—</span>
-        </div>
-        <button class="exec long" id="execBtn" onclick="openPos()">⚡ OPEN LONG</button>
-      </div>
-
-      <div class="ob-section">
-        <div class="ob-head-row"><div class="ob-title">ORDER BOOK — <span id="obMkt">BTC/USDT</span></div></div>
-        <div class="ob-cols"><span class="ob-col">PRICE</span><span class="ob-col">SIZE</span><span class="ob-col">TOTAL</span></div>
-        <div id="askRows"></div>
-        <div class="ob-mid-row">
-          <div class="ob-mid-p up" id="obMid">$84,231.50</div>
-          <div class="ob-spr">Spread: <span id="obSpr">$12.40</span></div>
-        </div>
-        <div id="bidRows"></div>
-      </div>
-
-      <div class="tf-section">
-        <div class="ob-head-row"><div class="ob-title">RECENT TRADES</div></div>
-        <div class="tf-cols"><span class="tf-col">PRICE</span><span class="tf-col">SIZE</span><span class="tf-col">TIME</span></div>
-        <div class="tf-body" id="tfBody"></div>
-      </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-l">Active Oracles</div><div class="kpi-v" id="k-oracles">8<small>NODES</small></div></div>
+      <div class="kpi"><div class="kpi-l">Price Feeds</div><div class="kpi-v" id="k-feeds">4<small>FEEDS</small></div></div>
+      <div class="kpi"><div class="kpi-l">Total Staked</div><div class="kpi-v" id="k-staked">0.480<small>BTC</small></div></div>
+      <div class="kpi"><div class="kpi-l">Reports/Block</div><div class="kpi-v" id="k-reports">32<small>AVG</small></div></div>
     </div>
   </div>
 </div>
 
-<!-- LIQUIDITY PAGE -->
-<div class="page" id="page-liquidity">
-  <div class="lp-wrap">
-    <div style="margin-bottom:24px">
-      <div class="h-tag"><div class="h-dot"></div>Liquidity Providers</div>
-      <h2 style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin-bottom:9px">Earn From Every <em style="font-style:normal;color:var(--orange)">Trade</em></h2>
-      <p style="font-size:12px;color:var(--text2);max-width:500px;line-height:1.75">Deposit BTC, MOTO, or PILL into the PerpForge pool. Earn 0.10% from every open/close. Atomic revert = zero bad debt.</p>
+<!-- NETWORK MAP -->
+<div class="network-section z1">
+  <div class="network-in">
+    <div class="sec-hdr" style="margin-bottom:12px">
+      <div class="sec-title">Oracle Network</div>
+      <div class="sec-badge">8/8 NODES ACTIVE</div>
     </div>
-    <div class="lp-cards">
-      <div class="lp-card"><div class="lpc-i">💰</div><div class="lpc-t">Multi-Token Deposits</div><div class="lpc-d">Deposit BTC, MOTO, or PILL. All converted to USD value at oracle price.</div><div class="lpc-v green">~12.4%</div><div class="lpc-s">ESTIMATED APR</div></div>
-      <div class="lp-card"><div class="lpc-i">🛡️</div><div class="lpc-t">Pool Counterparty</div><div class="lpc-d">LPs are the house. When traders lose, pool wins. Zero bad debt ever.</div><div class="lpc-v orange" id="lpTVL">$0</div><div class="lpc-s">CURRENT TVL</div></div>
-      <div class="lp-card"><div class="lpc-i">🔓</div><div class="lpc-t">Withdraw Anytime</div><div class="lpc-d">No lockups. Redeem LP shares instantly for proportional pool value.</div><div class="lpc-v purple">0%</div><div class="lpc-s">LOCKUP PERIOD</div></div>
-    </div>
-    <div class="lp-forms">
-      <div class="lp-form">
-        <div class="lp-form-title">Add / Remove Liquidity</div>
-        <div class="lp-tabs"><button class="lpt on" onclick="setLPTab('add',this)">Deposit</button><button class="lpt" onclick="setLPTab('remove',this)">Withdraw</button></div>
-        <div id="lp-add">
-          <div style="margin-bottom:9px">
-            <div class="fl" style="margin-bottom:5px"><span>SELECT TOKEN</span></div>
-            <div class="col-sel">
-              <button class="cs-tok on btc-s" id="lpColBTC" onclick="setLPCol('BTC',this)"><div class="cs-ti btc-i">₿</div>BTC</button>
-              <button class="cs-tok moto-s" id="lpColMOTO" onclick="setLPCol('MOTO',this)"><div class="cs-ti moto-i">🏍</div>MOTO</button>
-              <button class="cs-tok pill-s" id="lpColPILL" onclick="setLPCol('PILL',this)"><div class="cs-ti pill-i">💊</div>PILL</button>
+    <div class="network-grid" id="oracle-network"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap z1">
+
+  <!-- FEEDS SECTION -->
+  <div id="sec-feeds" class="nav-sec on">
+    <div class="main-grid">
+      <div>
+        <div class="sec-hdr">
+          <div class="sec-title">Live Price Feeds — USDT</div>
+          <div class="sec-badge" id="feeds-badge">4 LIVE FEEDS</div>
+        </div>
+        <div class="feed-grid" id="feed-grid"></div>
+      </div>
+
+      <div class="rpanel">
+        <!-- ORACLE ACTIONS -->
+        <div class="pbox">
+          <div class="pbox-hdr">
+            <div class="pbox-title">Oracle Actions</div>
+            <div class="pbox-badge blue" id="oracle-status-badge">NOT REGISTERED</div>
+          </div>
+          <div class="tabs">
+            <button class="tab on" onclick="swTab(this,'t-submit')">Submit</button>
+            <button class="tab" onclick="swTab(this,'t-aggregate')">Aggregate</button>
+            <button class="tab" onclick="swTab(this,'t-claim')">Claim</button>
+          </div>
+
+          <!-- SUBMIT -->
+          <div class="tc on" id="t-submit">
+            <div class="field">
+              <div class="fl">Feed ID</div>
+              <select class="fi sm" id="sub-feed" onchange="updateSubmitPreview()">
+                <option value="1">Feed #1 — BTC/USDT</option>
+                <option value="2">Feed #2 — MOTO/USDT</option>
+                <option value="3">Feed #3 — PILL/USDT</option>
+                <option value="4">Feed #4 — BTC/SATS</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="fl">Price <span>in USDT</span></div>
+              <div class="fi-wrap">
+                <input class="fi" id="sub-price" type="number" placeholder="84231.50" step="0.01" oninput="updateSubmitPreview()"/>
+                <span class="fi-unit">USDT</span>
+              </div>
+            </div>
+            <div class="preview-box">
+              <div class="pv-row"><span class="pv-k">Feed</span><span class="pv-v blue" id="prev-feed">BTC/USDT</span></div>
+              <div class="pv-row"><span class="pv-k">Price</span><span class="pv-v" id="prev-price">—</span></div>
+              <div class="pv-row"><span class="pv-k">Reward</span><span class="pv-v green">+10 sats</span></div>
+              <div class="pv-row"><span class="pv-k">Rep Gain</span><span class="pv-v blue">+1 point</span></div>
+            </div>
+            <button class="btn btn-blue" onclick="submitPrice()">◈ SUBMIT PRICE REPORT</button>
+          </div>
+
+          <!-- AGGREGATE -->
+          <div class="tc" id="t-aggregate">
+            <div style="background:rgba(0,180,255,.05);border:1px solid rgba(0,180,255,.12);border-radius:7px;padding:12px;margin-bottom:14px">
+              <div style="font-family:var(--font-m);font-size:10px;color:var(--blue);letter-spacing:.8px;margin-bottom:6px">AGGREGATION FORMULA</div>
+              <div style="font-family:var(--font-m);font-size:12px;color:var(--text);text-align:center;padding:8px;background:var(--bg4);border-radius:5px">P_usdt = ∑(price_i) / N_oracles</div>
+              <div style="font-family:var(--font-m);font-size:10px;color:var(--muted);margin-top:8px;line-height:1.7">Average of all oracle USDT submissions. Max 5% deviation enforced on-chain.</div>
+            </div>
+            <div class="field">
+              <div class="fl">Feed ID</div>
+              <select class="fi sm" id="agg-feed">
+                <option value="1">Feed #1 — BTC/USDT</option>
+                <option value="2">Feed #2 — MOTO/USDT</option>
+                <option value="3">Feed #3 — PILL/USDT</option>
+                <option value="4">Feed #4 — BTC/SATS</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="fl">Sum of USDT Prices</div>
+              <div class="fi-wrap"><input class="fi" id="agg-sum" type="number" placeholder="673852.00"/><span class="fi-unit">USDT</span></div>
+            </div>
+            <div class="field">
+              <div class="fl">Number of Reporters</div>
+              <input class="fi sm" id="agg-count" type="number" placeholder="8" min="1"/>
+            </div>
+            <button class="btn btn-blue" onclick="aggregatePrice()">⚡ AGGREGATE ROUND</button>
+          </div>
+
+          <!-- CLAIM -->
+          <div class="tc" id="t-claim">
+            <div class="preview-box">
+              <div class="pv-row"><span class="pv-k">Pending Rewards</span><span class="pv-v green" id="pending-rewards">0 sats</span></div>
+              <div class="pv-row"><span class="pv-k">Reports Submitted</span><span class="pv-v" id="my-reports">0</span></div>
+              <div class="pv-row"><span class="pv-k">Reputation Score</span><span class="pv-v blue" id="my-rep">—</span></div>
+              <div class="pv-row"><span class="pv-k">My Stake</span><span class="pv-v" id="my-stake-val">0 sats</span></div>
+            </div>
+            <button class="btn btn-green" onclick="claimReward()">💰 CLAIM REWARDS</button>
+            <button class="btn btn-red" style="margin-top:8px" onclick="withdrawStake()">↩ WITHDRAW STAKE</button>
+          </div>
+        </div>
+
+        <!-- MY ORACLE -->
+        <div class="pbox">
+          <div class="pbox-hdr">
+            <div class="pbox-title">My Oracle</div>
+            <div id="my-oracle-badge" style="font-family:var(--font-m);font-size:9px;padding:3px 8px;border-radius:3px;background:rgba(90,112,128,.1);color:var(--muted);border:1px solid var(--b2)">INACTIVE</div>
+          </div>
+          <div id="my-oracle-content" style="padding:14px 18px">
+            <div style="text-align:center;padding:16px 0;font-family:var(--font-m);font-size:11px;color:var(--muted)">
+              <div style="font-size:24px;margin-bottom:8px;opacity:.3">◈</div>Register to join the oracle network
             </div>
           </div>
-          <div class="f" style="margin-bottom:11px">
-            <div class="fl"><span>AMOUNT</span><span class="r">Bal: <span id="lpBal">—</span></span></div>
-            <div class="fi"><input type="number" id="lpAmt" placeholder="0.000" oninput="calcLP()"><div class="fsym" id="lpSymLbl">BTC</div></div>
-          </div>
-          <div class="info-box" style="margin-bottom:11px">
-            <div class="ir"><span class="ik">Pool Share</span><span class="iv" id="lpShare">0.00%</span></div>
-            <div class="ir"><span class="ik">USD Value</span><span class="iv orange" id="lpUSDVal">$0.00</span></div>
-            <div class="ir"><span class="ik">Est. Daily Yield</span><span class="iv green" id="lpDaily">$0.00</span></div>
-            <div class="ir"><span class="ik">Fee Tier</span><span class="iv orange">0.10%</span></div>
-          </div>
-          <button class="exec long" onclick="addLiq()">＋ Add Liquidity</button>
         </div>
-        <div id="lp-remove" style="display:none">
-          <div class="f" style="margin-bottom:11px">
-            <div class="fl"><span>SHARES TO REMOVE</span><span class="r">Max: <span id="maxSh">0</span></span></div>
-            <div class="fi"><input type="number" id="remSh" placeholder="0"><button class="fmx" onclick="setMaxSh()">MAX</button><div class="fsym">SH</div></div>
+
+        <!-- CONTRACT -->
+        <div class="pbox">
+          <div class="pbox-hdr"><div class="pbox-title">Contract</div></div>
+          <div style="padding:14px 18px">
+            <div class="contract-chip" onclick="copyContract()">
+              <div class="chip-dot"></div>
+              <span class="chip-addr">opt1sqzmpa6regh8mtgkc34ds3nxrtz7pgspvrv8mp7qt</span>
+              <span class="chip-copy">⎘</span>
+            </div>
+            <div style="margin-top:12px">
+              <div class="s-row"><span class="s-k">Network</span><span class="s-v b">Bitcoin L1 · OP_NET</span></div>
+              <div class="s-row"><span class="s-k">registerOracle</span><span class="s-v" style="font-size:9px">0x52454F52</span></div>
+              <div class="s-row"><span class="s-k">submitPrice</span><span class="s-v" style="font-size:9px">0x53424D54</span></div>
+              <div class="s-row"><span class="s-k">aggregatePrice</span><span class="s-v" style="font-size:9px">0x41474752</span></div>
+              <div class="s-row"><span class="s-k">claimReward</span><span class="s-v" style="font-size:9px">0x434C5257</span></div>
+            </div>
           </div>
-          <button class="exec short" onclick="remLiq()">− Remove Liquidity</button>
         </div>
-      </div>
-      <div class="lp-form">
-        <div class="lp-form-title">Your LP Position</div>
-        <div class="info-box">
-          <div class="ir"><span class="ik">LP Shares</span><span class="iv orange" id="mySh">0</span></div>
-          <div class="ir"><span class="ik">Pool Value (USD)</span><span class="iv" id="myPV">$0.00</span></div>
-          <div class="ir"><span class="ik">Fees Earned (Est.)</span><span class="iv green" id="myFE">$0.00</span></div>
-          <div class="ir"><span class="ik">Est. APR</span><span class="iv green">~12.4%</span></div>
-          <div class="ir"><span class="ik">Your % of Pool</span><span class="iv purple" id="myPct">0.00%</span></div>
-        </div>
-        <div class="info-box">
-          <div class="ir"><span class="ik" style="color:var(--moto)">🏍 MOTO in Pool</span><span class="iv moto" id="lpMOTObal">0 MOTO</span></div>
-          <div class="ir"><span class="ik" style="color:var(--pill)">💊 PILL in Pool</span><span class="iv pill" id="lpPILLbal">0 PILL</span></div>
-          <div class="ir"><span class="ik" style="color:var(--orange)">₿ BTC in Pool</span><span class="iv orange" id="lpBTCbal">0 BTC</span></div>
+
+        <!-- LIVE ACTIVITY -->
+        <div class="pbox">
+          <div class="pbox-hdr"><div class="pbox-title">Live Activity</div><div class="pbox-badge green">STREAMING</div></div>
+          <div style="padding:12px 18px" id="activity-feed">
+            <div style="text-align:center;padding:12px 0;font-family:var(--font-m);font-size:10px;color:var(--muted)">Awaiting oracle activity...</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- LEADERBOARD PAGE -->
-<div class="page" id="page-leaderboard">
-  <div class="lb-wrap">
-    <div style="margin-bottom:24px">
-      <div class="h-tag"><div class="h-dot"></div>Top Traders</div>
-      <h2 style="font-size:32px;font-weight:800;letter-spacing:-.03em">Leaderboard</h2>
-      <p style="font-size:12px;color:var(--text2);margin-top:6px;">Rankings across BTC, MOTO and PILL perpetuals.</p>
-    </div>
-    <div class="lb-table">
-      <table class="ptable" style="width:100%">
-        <thead><tr><th>#</th><th>Trader</th><th>Fav Market</th><th>Total PnL</th><th>Win Rate</th><th>Trades</th><th>Volume</th></tr></thead>
-        <tbody id="lbBody"></tbody>
-      </table>
-    </div>
+  <!-- ORACLES SECTION -->
+  <div id="sec-oracles" class="nav-sec">
+    <div class="sec-hdr"><div class="sec-title">Oracle Nodes</div><div class="sec-badge">8 ACTIVE</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px" id="oracle-cards"></div>
   </div>
-</div>
 
-<!-- ABOUT PAGE -->
-<div class="page" id="page-about">
-  <div class="hero-wrap">
-    <div>
-      <div class="h-tag"><div class="h-dot"></div>First Perps on Bitcoin L1</div>
-      <h1>The Missing<br><em>DeFi Primitive</em><br>on Bitcoin.</h1>
-      <p class="hero-sub">PerpForge brings perpetual futures to Bitcoin L1. Trade BTC, MOTO, and PILL perps with up to 50× leverage. Native BTC collateral — no bridges, no wrapped tokens. Powered by OP_NET.</p>
-      <div class="hero-btns">
-        <button class="btn-p" onclick="showPage('trade',document.querySelectorAll('.nl')[0])">Launch App ↗</button>
-        <button class="btn-g" onclick="copyC()">Copy Contract</button>
+  <!-- REGISTER SECTION -->
+  <div id="sec-register" class="nav-sec">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:900px">
+      <div class="pbox">
+        <div class="pbox-hdr"><div class="pbox-title">Register Oracle Node</div></div>
+        <div style="padding:18px">
+          <div style="background:rgba(0,180,255,.05);border:1px solid rgba(0,180,255,.12);border-radius:7px;padding:14px;margin-bottom:16px">
+            <div style="font-family:var(--font-d);font-size:10px;font-weight:600;letter-spacing:1px;color:var(--blue);margin-bottom:8px">◈ ORACLE REQUIREMENTS</div>
+            <div style="font-family:var(--font-m);font-size:10px;color:var(--muted);line-height:1.8">
+              Minimum stake: 1,000 sats<br/>Submit USDT prices every round<br/>Earn 10 sats per accepted report<br/>Slashed for inaccurate reports<br/>Reputation score: 0 – 1000
+            </div>
+          </div>
+          <div class="field">
+            <div class="fl">Stake Amount <span>Min: 1,000 sats</span></div>
+            <div class="fi-wrap"><input class="fi" id="reg-stake" type="number" placeholder="10000" min="1000" oninput="updateRegPreview()"/><span class="fi-unit">SATS</span></div>
+          </div>
+          <div class="preview-box">
+            <div class="pv-row"><span class="pv-k">Stake</span><span class="pv-v blue" id="reg-prev-stake">0 sats</span></div>
+            <div class="pv-row"><span class="pv-k">Starting Reputation</span><span class="pv-v green">100 / 1000</span></div>
+            <div class="pv-row"><span class="pv-k">Reward Rate</span><span class="pv-v green">10 sats / report</span></div>
+            <div class="pv-row"><span class="pv-k">Slash Risk</span><span class="pv-v red">20 rep + stake loss</span></div>
+          </div>
+          <button class="btn btn-blue" onclick="registerOracle()">◈ REGISTER AS ORACLE NODE</button>
+        </div>
+      </div>
+      <div class="pbox">
+        <div class="pbox-hdr"><div class="pbox-title">Create USDT Price Feed</div></div>
+        <div style="padding:18px">
+          <div style="background:rgba(0,255,212,.04);border:1px solid rgba(0,255,212,.12);border-radius:7px;padding:14px;margin-bottom:16px">
+            <div style="font-family:var(--font-d);font-size:10px;font-weight:600;letter-spacing:1px;color:var(--cyan);margin-bottom:8px">◈ FEED DEPLOYMENT</div>
+            <div style="font-family:var(--font-m);font-size:10px;color:var(--muted);line-height:1.8">
+              Deploy a USDT price feed on Bitcoin L1.<br/>Any registered oracle can submit prices.<br/>Aggregated as average of USDT submissions.<br/>5% max deviation per round.<br/>Feed ID returned after on-chain deployment.
+            </div>
+          </div>
+          <div class="field">
+            <div class="fl">Feed Name <span>e.g. ETH/USDT</span></div>
+            <input class="fi sm" id="feed-name" type="text" placeholder="e.g. ETH/USDT, MOTO/BTC"/>
+          </div>
+          <div class="preview-box">
+            <div class="pv-row"><span class="pv-k">Denomination</span><span class="pv-v blue">USDT (on-chain)</span></div>
+            <div class="pv-row"><span class="pv-k">Aggregation</span><span class="pv-v blue">Average (TWAP)</span></div>
+            <div class="pv-row"><span class="pv-k">Max Deviation</span><span class="pv-v">5% per round</span></div>
+            <div class="pv-row"><span class="pv-k">Access</span><span class="pv-v green">Public · Any contract</span></div>
+          </div>
+          <button class="btn btn-green" onclick="createFeed()">＋ CREATE USDT PRICE FEED</button>
+        </div>
       </div>
     </div>
-    <div class="hero-metrics">
-      <div class="hm"><div class="hm-l">Max Leverage</div><div class="hm-v orange">50×</div><div class="hm-s">BTC-native margin</div></div>
-      <div class="hm"><div class="hm-l">Protocol Fee</div><div class="hm-v green">0.10%</div><div class="hm-s">Open + Close</div></div>
-      <div class="hm"><div class="hm-l">MOTO Perp</div><div class="hm-v moto">✓ LIVE</div><div class="hm-s">OP_20 native</div></div>
-      <div class="hm"><div class="hm-l">PILL Perp</div><div class="hm-v pill">✓ LIVE</div><div class="hm-s">OP_20 native</div></div>
+  </div>
+
+  <!-- ANALYTICS SECTION -->
+  <div id="sec-analytics" class="nav-sec">
+    <div class="an-grid">
+      <div class="an-card"><div class="an-l">Active Oracles</div><div class="an-v">8<small>NODES</small></div></div>
+      <div class="an-card"><div class="an-l">Total Staked</div><div class="an-v">0.480<small>BTC</small></div></div>
+      <div class="an-card"><div class="an-l">Total Reports</div><div class="an-v">1,284<small>ALL TIME</small></div></div>
+      <div class="an-card"><div class="an-l">Rewards Paid</div><div class="an-v">12,840<small>SATS</small></div></div>
+    </div>
+    <div class="pbox" style="margin-bottom:12px">
+      <div class="pbox-hdr"><div class="pbox-title">Feed Performance — USDT</div></div>
+      <div style="padding:20px 24px" id="feed-analytics"></div>
+    </div>
+    <div class="pbox">
+      <div class="pbox-hdr"><div class="pbox-title">Oracle Leaderboard</div></div>
+      <div style="padding:16px 24px" id="oracle-leaderboard"></div>
     </div>
   </div>
-  <div class="feat-wrap">
-    <div class="sec-head"><div class="sec-lbl">Supported Markets</div><div class="sec-line"></div></div>
-    <div class="feat-grid">
-      <div class="fc"><div class="fc-n">MARKET 01</div><div class="fc-i">₿</div><div class="fc-t">BTC/USDT Perpetual</div><div class="fc-d">Trade Bitcoin perpetuals with up to 50× leverage. Deep liquidity, tight spreads.</div></div>
-      <div class="fc"><div class="fc-n moto-c">MARKET 02 — OP_20</div><div class="fc-i">🏍</div><div class="fc-t" style="color:var(--moto)">MOTO/USDT Perpetual</div><div class="fc-d">First OP_20 token perp on Bitcoin L1. Go long or short on MOTO with BTC-native margin.</div></div>
-      <div class="fc"><div class="fc-n pill-c">MARKET 03 — OP_20</div><div class="fc-i">💊</div><div class="fc-t" style="color:var(--pill)">PILL/USDT Perpetual</div><div class="fc-d">Trade PILL up to 50× leverage. The most degen trade on Bitcoin Layer 1.</div></div>
-    </div>
-    <div class="sec-head"><div class="sec-lbl">How It Works</div><div class="sec-line"></div></div>
-    <div class="feat-grid">
-      <div class="fc"><div class="fc-n">01 — MARGIN</div><div class="fc-i">💎</div><div class="fc-t">Multi-Token Collateral</div><div class="fc-d">Use BTC, MOTO, or PILL as margin. All denominated in USDT at oracle price.</div></div>
-      <div class="fc"><div class="fc-n">02 — vAMM</div><div class="fc-i">⚡</div><div class="fc-t">Virtual AMM Pricing</div><div class="fc-d">vAMM ensures instant fills with fair price impact. Long/Short OI balanced via funding.</div></div>
-      <div class="fc"><div class="fc-n">03 — SETTLE</div><div class="fc-i">💰</div><div class="fc-t">Close & Keep Profit</div><div class="fc-d">Close anytime. Profit from LP pool. Liquidation at 5% margin ratio. Treasury fee 0.001%.</div></div>
-    </div>
-  </div>
+
 </div>
 
-<div class="cs-bar">
-  <div class="cs-inner">
-    <div class="cs-it"><div class="cs-dot"></div><div class="cs-l">Status</div><div class="cs-v green">Live on Testnet</div></div>
-    <div class="cs-it"><div class="cs-l">Network</div><div class="cs-v orange">Bitcoin L1 / OP_NET</div></div>
-    <div class="cs-it"><div class="cs-l">Contract</div><div class="cs-v orange" onclick="copyC()" style="cursor:pointer">opt1sqqwvzewmdwm6ech0lcd8zn5g2vz9j4spygg73dd0</div></div>
-    <div class="cs-it"><div class="cs-l">MOTO</div><div class="cs-v moto">OP_20 ✓</div></div>
-    <div class="cs-it"><div class="cs-l">PILL</div><div class="cs-v pill">OP_20 ✓</div></div>
-    <div class="cs-it"><div class="cs-l">Fee</div><div class="cs-v">0.10% open/close</div></div>
-    <div class="cs-it"><div class="cs-l">Max Leverage</div><div class="cs-v">50×</div></div>
-    <div class="cs-it"><div class="cs-l">Mainnet</div><div class="cs-v orange">Mar 17, 2026</div></div>
-  </div>
+<div class="toast" id="toast">
+  <div class="toast-title" id="t-title"></div>
+  <div class="toast-msg" id="t-msg"></div>
 </div>
 
-<footer>
-  <div class="fb">Perp<span>Forge</span> — Bitcoin L1 Perpetuals · BTC · MOTO · PILL · Powered by OP_NET</div>
-  <div class="fls">
-    <a href="https://github.com/ceob68/bitcoin-perpforge" class="fl-a" target="_blank">GITHUB</a>
-    <a href="https://opnet.org" class="fl-a" target="_blank">OP_NET</a>
-    <a href="https://opscan.org" class="fl-a" target="_blank">OPSCAN</a>
+<footer class="z1">
+  <div class="ft-l">BTC Oracle Net © 2026 · <em>First Decentralized Oracle Network on Bitcoin L1</em> · Powered by OP_NET</div>
+  <div class="ft-links">
+    <a href="https://opnet.org" target="_blank">OP_NET</a>
+    <a href="https://vibecode.finance" target="_blank">Vibecode</a>
+    <a href="https://github.com/ceob68/bitcoin-oracle" target="_blank">GitHub</a>
+    <a href="https://opscan.org" target="_blank">OP_SCAN</a>
   </div>
 </footer>
-<div class="toasts" id="toastBox"></div>
 
 <script>
-'use strict';
-const CONTRACT = 'opt1sqqwvzewmdwm6ech0lcd8zn5g2vz9j4spygg73dd0';
+const CONTRACT = 'opt1sqzmpa6regh8mtgkc34ds3nxrtz7pgspvrv8mp7qt';
+const EMOJIS = ['🔷','🔶','🟣','🟢','⬡','◈','⬟','🔹'];
 
-// ── STATE ─────────────────────────────────────────────────────
-let isConn = false, tradeSide = 'long', lev = 10, blockN = 878241;
-let collateral = 'BTC', lpCollateral = 'BTC';
-let activeMkt = 'BTC';
-let currentTF = '15m', chartType = 'candles';
+const state = {
+  connected: false,
+  btcPrice: 84231.50,
+  block: 878241,
+  myStake: 0,
+  myReports: 0,
+  myReputation: 0,
+  myPendingRewards: 0,
+  isRegistered: false,
+  feeds: [
+    { id:1, pair:'BTC/USDT',  price:84231.50,  prev:82540.00,  reporters:8, rounds:312, history:[], stale:false },
+    { id:2, pair:'MOTO/USDT', price:0.4821,    prev:0.4450,    reporters:6, rounds:298, history:[], stale:false },
+    { id:3, pair:'PILL/USDT', price:0.1337,    prev:0.1380,    reporters:7, rounds:305, history:[], stale:false },
+    { id:4, pair:'BTC/SATS',  price:100000000, prev:100000000, reporters:8, rounds:287, history:[], stale:false },
+  ],
+  oracles: [
+    { id:1, addr:'bc1p...3a7x', stake:8000, rep:987, reports:412, rewards:4120, active:true },
+    { id:2, addr:'bc1p...9f2c', stake:6000, rep:945, reports:389, rewards:3890, active:true },
+    { id:3, addr:'bc1p...5b9d', stake:7500, rep:921, reports:365, rewards:3650, active:true },
+    { id:4, addr:'bc1p...2e1f', stake:5000, rep:878, reports:341, rewards:3410, active:true },
+    { id:5, addr:'bc1p...7c4e', stake:9000, rep:856, reports:318, rewards:3180, active:true },
+    { id:6, addr:'bc1p...1d8b', stake:4500, rep:812, reports:287, rewards:2870, active:true },
+    { id:7, addr:'bc1p...6a3f', stake:6500, rep:743, reports:241, rewards:2410, active:true },
+    { id:8, addr:'bc1p...4e9c', stake:3000, rep:612, reports:198, rewards:1980, active:true },
+  ],
+  activity: []
+};
 
-let prices = {BTC:84231.50, ETH:3241.20, MOTO:0.4821, PILL:0.1337};
-let bases  = {BTC:82302.50, ETH:3205.00, MOTO:0.4459, PILL:0.1381};
-let bals   = {BTC:0.25, MOTO:1200, PILL:8500};
-let poolUSD = 0, totalSh = 0, myLPSh = 0;
-let poolTokens = {BTC:0, MOTO:0, PILL:0};
-let positions = [], candles = {};
-
-const vols = {BTC:90, ETH:8, MOTO:0.015, PILL:0.006};
-const tfMults = {'1m':0.08,'5m':0.25,'15m':1,'1h':2.8,'4h':6,'1D':15};
-const tfCounts = {'1m':90,'5m':90,'15m':80,'1h':70,'4h':65,'1D':55};
-const mktCols = {BTC:'247,147,26', ETH:'98,126,234', MOTO:'255,107,53', PILL:'168,85,247'};
-
-// ── HELPERS ───────────────────────────────────────────────────
-function fmt(p){ return p > 1 ? '$'+p.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',') : '$'+p.toFixed(4); }
-function pct(sym){ return (prices[sym]-bases[sym])/bases[sym]*100; }
-function sl(ms){ return new Promise(r => setTimeout(r, ms)); }
-function genC(base, vol){
-  const o = base + (Math.random()-.5)*vol;
-  const m = (Math.random()-.48)*vol*2;
-  const c = o+m;
-  return {o, h:Math.max(o,c)+(Math.random()*vol*.5), l:Math.min(o,c)-(Math.random()*vol*.5), c};
-}
-function toast(msg, type='ok'){
-  const b = document.getElementById('toastBox');
-  const t = document.createElement('div');
-  t.className = 'toast '+type;
-  t.innerHTML = '<div class="t-i">'+(type==='ok'?'✓':type==='err'?'✗':'ℹ')+'</div><div class="t-m">'+msg+'</div>';
-  b.appendChild(t);
-  setTimeout(() => t.remove(), 4800);
-}
-
-// ── CANDLES INIT ──────────────────────────────────────────────
-function buildCandles(sym){
-  const mul = tfMults[currentTF] || 1;
-  const v = vols[sym] * mul;
-  const n = tfCounts[currentTF] || 80;
-  let last = prices[sym];
-  candles[sym] = [];
-  for(let i=0; i<n; i++){ const c = genC(last, v); candles[sym].push(c); last = c.c; }
-}
-['BTC','ETH','MOTO','PILL'].forEach(s => buildCandles(s));
-
-// ── CHART ─────────────────────────────────────────────────────
-function drawChart(){
-  const cv = document.getElementById('chartCanvas');
-  if(!cv) return;
-  const ctx = cv.getContext('2d');
-  cv.width = cv.offsetWidth; cv.height = cv.offsetHeight;
-  const W = cv.width, H = cv.height;
-  if(W===0 || H===0) return;
-  ctx.clearRect(0,0,W,H);
-
-  // grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.025)'; ctx.lineWidth = 1;
-  for(let i=1;i<6;i++){ ctx.beginPath(); ctx.moveTo(0,H/6*i); ctx.lineTo(W,H/6*i); ctx.stroke(); }
-  for(let i=1;i<10;i++){ ctx.beginPath(); ctx.moveTo(W/10*i,0); ctx.lineTo(W/10*i,H); ctx.stroke(); }
-
-  const sl = (candles[activeMkt]||[]);
-  if(sl.length < 2) return;
-
-  const allH = sl.map(c=>c.h), allL = sl.map(c=>c.l);
-  const mn = Math.min(...allL), mx = Math.max(...allH), rng = mx-mn || 0.001;
-  const cw = W / sl.length;
-  const toY = v => H - (v-mn)/rng * H*0.82 - H*0.09;
-  const col = mktCols[activeMkt] || '247,147,26';
-
-  if(chartType === 'candles'){
-    sl.forEach((c,i) => {
-      const x = i*cw;
-      const bull = c.c >= c.o;
-      const color = bull ? '#00C896' : '#FF3D5A';
-      // wick
-      ctx.strokeStyle = color; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x+cw/2, toY(c.h)); ctx.lineTo(x+cw/2, toY(c.l)); ctx.stroke();
-      // body
-      const by = Math.min(toY(c.o), toY(c.c));
-      const bh = Math.max(Math.abs(toY(c.o)-toY(c.c)), 1.5);
-      if(bull){ ctx.fillStyle = color; ctx.fillRect(x+1.5, by, cw-3, bh); }
-      else { ctx.strokeStyle = color; ctx.strokeRect(x+1.5, by, cw-3, bh); }
-    });
-
-  } else if(chartType === 'line'){
-    ctx.beginPath();
-    sl.forEach((c,i) => { const x=i*cw+cw/2; if(i===0) ctx.moveTo(x,toY(c.c)); else ctx.lineTo(x,toY(c.c)); });
-    ctx.strokeStyle = `rgba(${col},0.9)`; ctx.lineWidth = 2; ctx.stroke();
-
-  } else if(chartType === 'area'){
-    ctx.beginPath();
-    sl.forEach((c,i) => { const x=i*cw+cw/2; if(i===0) ctx.moveTo(x,toY(c.c)); else ctx.lineTo(x,toY(c.c)); });
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
-    const grad = ctx.createLinearGradient(0,0,0,H);
-    grad.addColorStop(0, `rgba(${col},0.28)`);
-    grad.addColorStop(0.65, `rgba(${col},0.06)`);
-    grad.addColorStop(1, `rgba(${col},0)`);
-    ctx.fillStyle = grad; ctx.fill();
-    ctx.beginPath();
-    sl.forEach((c,i) => { const x=i*cw+cw/2; if(i===0) ctx.moveTo(x,toY(c.c)); else ctx.lineTo(x,toY(c.c)); });
-    ctx.strokeStyle = `rgba(${col},1)`; ctx.lineWidth = 1.5; ctx.stroke();
-  }
-
-  // price line
-  const lastY = toY(prices[activeMkt]);
-  ctx.strokeStyle = `rgba(${col},0.4)`; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0,lastY); ctx.lineTo(W,lastY); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = `rgba(${col},0.88)`; ctx.fillRect(W-92, lastY-10, 92, 20);
-  ctx.fillStyle = '#000'; ctx.font = 'bold 9px JetBrains Mono';
-  ctx.fillText(fmt(prices[activeMkt]), W-88, lastY+4);
+function init() {
+  // build price histories
+  state.feeds.forEach(f => {
+    let p = f.price;
+    for (let i = 0; i < 20; i++) { p += (Math.random()-0.5)*(f.price*0.003); f.history.push(p); }
+    f.history.push(f.price);
+  });
+  buildTicker();
+  renderNetworkMap();
+  renderFeeds();
+  renderOracleCards();
+  renderFeedAnalytics();
+  renderOracleLeaderboard();
+  startPriceFeed();
+  startBlock();
+  startAutoActivity();
 }
 
-// ── TIMEFRAME ─────────────────────────────────────────────────
-function setTF(tf, el){
-  currentTF = tf;
-  // deactivate only TF buttons (those with data-tf)
-  document.querySelectorAll('#chartTbar .ct[data-tf]').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  buildCandles(activeMkt);
-  updateBadge();
-  drawChart();
-  toast('📊 Timeframe: '+tf, 'info');
-}
-
-// ── CHART TYPE ────────────────────────────────────────────────
-function setChartType(type, el){
-  chartType = type;
-  // deactivate only chart-type buttons (those with data-ct)
-  document.querySelectorAll('#chartTbar .ct[data-ct]').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  updateBadge();
-  drawChart();
-}
-
-function updateBadge(){
-  const b = document.getElementById('tfBadge');
-  if(b) b.textContent = currentTF + ' · ' + chartType.charAt(0).toUpperCase()+chartType.slice(1);
-}
-
-// ── TICKER ────────────────────────────────────────────────────
-(function(){
-  const ticks = [
-    {s:'BTC/USDT',p:'$84,231',c:'+2.34%',u:1},{s:'MOTO/USDT',p:'$0.4821',c:'+8.12%',u:1},
-    {s:'PILL/USDT',p:'$0.1337',c:'-3.20%',u:0},{s:'ETH/USDT',p:'$3,241',c:'+1.12%',u:1},
-    {s:'⚡ PerpForge',p:'Bitcoin L1',c:'Perps Live',u:1},{s:'50× Leverage',p:'BTC-margined',c:'LIVE',u:1},
-    {s:'Protocol Fee',p:'0.10%',c:'→ LPs',u:1},{s:'MOTO OP_20',p:'Perp Market',c:'LIVE',u:1},
-    {s:'PILL OP_20',p:'Perp Market',c:'LIVE',u:1},{s:'#opnetvibecode',p:'OP_NET',c:'Mar 17 Mainnet',u:1},
+function buildTicker() {
+  const items = [
+    { k:'BTC/USDT',    v: fmt(state.feeds[0].price)+' USDT', cls:'up' },
+    { k:'MOTO/USDT',   v: state.feeds[1].price.toFixed(4)+' USDT', cls:'up' },
+    { k:'PILL/USDT',   v: state.feeds[2].price.toFixed(4)+' USDT', cls:'' },
+    { k:'ORACLES',     v: '8 ACTIVE', cls:'ok' },
+    { k:'TOTAL STAKED',v: '0.480 BTC', cls:'up' },
+    { k:'REPORTS',     v: '1,284 TOTAL', cls:'' },
+    { k:'BLOCK',       v: '#'+fmtI(state.block), cls:'' },
+    { k:'CONTRACT',    v: 'opt1sqz...p7qt', cls:'' },
+    { k:'NETWORK',     v: 'BITCOIN L1 · OP_NET', cls:'' },
+    { k:'FEEDS',       v: 'ALL USDT LIVE', cls:'ok' },
   ];
-  const all = [...ticks,...ticks].map(t =>
-    `<div class="tick">${t.s} <b>${t.p}</b> <span class="${t.u?'up':'dn'}">${t.c}</span></div>`
-  ).join('');
-  document.getElementById('tickerTrack').innerHTML = all+all;
-})();
-
-// ── PRICE UPDATE ──────────────────────────────────────────────
-function updatePrice(){
-  Object.keys(prices).forEach(sym => {
-    const v = vols[sym] * (tfMults[currentTF]||1) * 0.05;
-    prices[sym] = Math.max(prices[sym]*0.001, prices[sym]+(Math.random()-.48)*vols[sym]);
-    const cd = candles[sym];
-    if(!cd || cd.length===0) return;
-    const last = cd[cd.length-1];
-    if(Math.random() < 0.2){
-      const mul = tfMults[currentTF]||1;
-      const c = genC(prices[sym], vols[sym]*mul);
-      cd.push(c); if(cd.length > 120) cd.shift();
-    } else {
-      last.c = prices[sym];
-      last.h = Math.max(last.h, prices[sym]);
-      last.l = Math.min(last.l, prices[sym]);
-    }
-  });
-
-  const p = prices[activeMkt], up = pct(activeMkt) > 0;
-  const fBTC = fmt(prices.BTC);
-
-  // nav
-  document.getElementById('navP').textContent = fBTC;
-  const navC = document.getElementById('navC');
-  navC.textContent = (pct('BTC')>0?'+':'')+pct('BTC').toFixed(2)+'%';
-  navC.className = 'pc-chg '+(pct('BTC')>0?'up':'dn');
-
-  // chart overlay
-  const cPriceEl = document.getElementById('cPrice');
-  cPriceEl.textContent = fmt(p); cPriceEl.className = 'co-price '+(up?'up':'dn');
-  const cChgEl = document.getElementById('cChg');
-  cChgEl.textContent = (up?'▲ +':'▼ ')+Math.abs(p-bases[activeMkt]).toFixed(p>1?2:4)+' ('+Math.abs(pct(activeMkt)).toFixed(2)+'%)';
-  cChgEl.className = 'co-chg '+(up?'up':'dn');
-
-  // stats ribbon
-  document.getElementById('srMark').textContent = fmt(prices[activeMkt]);
-  document.getElementById('srMOTO').textContent = fmt(prices.MOTO);
-  document.getElementById('srPILL').textContent = fmt(prices.PILL);
-
-  // mkt bar
-  document.getElementById('mktBTC').textContent = fmt(prices.BTC);
-  document.getElementById('mktETH').textContent = fmt(prices.ETH);
-  document.getElementById('mktMOTO').textContent = fmt(prices.MOTO);
-  document.getElementById('mktPILL').textContent = fmt(prices.PILL);
-
-  // token pills
-  ['BTC','MOTO','PILL'].forEach(s => {
-    const pel = document.getElementById('pill'+s);
-    const cel = document.getElementById('pill'+s+'c');
-    if(pel) pel.textContent = fmt(prices[s]);
-    if(cel){ const u=pct(s)>0; cel.textContent=(u?'+':'')+pct(s).toFixed(2)+'%'; cel.className='tok-chg '+(u?'up':'dn'); }
-  });
-
-  // token cards
-  const tc1 = document.getElementById('tcMOTOp'); if(tc1) tc1.textContent = fmt(prices.MOTO);
-  const tc2 = document.getElementById('tcPILLp'); if(tc2) tc2.textContent = fmt(prices.PILL);
-
-  // ob mid
-  const obMidEl = document.getElementById('obMid');
-  obMidEl.textContent = fmt(p); obMidEl.className = 'ob-mid-p '+(up?'up':'dn');
-
-  calcTrade(); updateOB(); updatePosPnL(); drawChart();
+  const html = items.map(i => `<div class="t-item"><span class="t-k">${i.k}</span><span class="t-v ${i.cls}">${i.v}</span></div>`).join('');
+  document.getElementById('ticker').innerHTML = html + html;
 }
 
-setInterval(updatePrice, 2200);
-setInterval(() => { blockN++; document.getElementById('navB').textContent = blockN.toLocaleString(); addTF(); }, 9000);
-setInterval(() => { const el = document.getElementById('cTime'); if(el) el.textContent = new Date().toLocaleTimeString(); }, 1000);
-
-// ── MARKET SELECT ─────────────────────────────────────────────
-function selectMarket(sym){
-  activeMkt = sym;
-  document.querySelectorAll('.mkt-pair').forEach(p => p.classList.remove('on'));
-  const pe = document.getElementById('pair-'+sym); if(pe) pe.classList.add('on');
-  const lbl = sym+'/USDT';
-  document.getElementById('activeMktLbl').textContent = lbl;
-  document.getElementById('obMkt').textContent = lbl;
-  document.getElementById('infoMkt').textContent = lbl;
-  buildCandles(sym);
-  drawChart();
-  toast('📈 Market: '+lbl, 'info');
-}
-
-// ── ORDER BOOK ────────────────────────────────────────────────
-function updateOB(){
-  const p = prices[activeMkt];
-  const sp = p > 100 ? 11 : p > 1 ? 0.005 : 0.0002;
-  const asks=[], bids=[];
-  for(let i=0;i<7;i++){
-    asks.push({p:(p+(i+1)*sp+Math.random()*sp*.5).toFixed(p>1?2:4), s:(Math.random()*1.8+.08).toFixed(3)});
-    bids.push({p:(p-(i+1)*sp-Math.random()*sp*.5).toFixed(p>1?2:4), s:(Math.random()*1.8+.08).toFixed(3)});
-  }
-  const mx = Math.max(...asks.map(a=>+a.s), ...bids.map(b=>+b.s));
-  const dec = p>1?2:4;
-  document.getElementById('askRows').innerHTML = asks.reverse().map(a =>
-    `<div class="ob-r"><div class="ob-bar a" style="width:${+a.s/mx*100}%"></div><span class="a">$${(+a.p).toLocaleString('en',{minimumFractionDigits:dec,maximumFractionDigits:dec})}</span><span class="q">${a.s}</span><span class="q">${(+a.p*+a.s).toFixed(2)}</span></div>`
-  ).join('');
-  document.getElementById('bidRows').innerHTML = bids.map(b =>
-    `<div class="ob-r"><div class="ob-bar b" style="width:${+b.s/mx*100}%"></div><span class="b">$${(+b.p).toLocaleString('en',{minimumFractionDigits:dec,maximumFractionDigits:dec})}</span><span class="q">${b.s}</span><span class="q">${(+b.p*+b.s).toFixed(2)}</span></div>`
-  ).join('');
-  document.getElementById('obSpr').textContent = '$'+Math.abs((+asks[asks.length-1].p)-(+bids[0].p)).toFixed(dec);
-}
-
-// ── TRADES FEED ───────────────────────────────────────────────
-function addTF(){
-  const buy = Math.random() > .44, p = prices[activeMkt];
-  const dp = p>1 ? (p+(Math.random()-.5)*.01*p).toFixed(2) : (p+(Math.random()-.5)*.01*p).toFixed(4);
-  const tf = document.getElementById('tfBody');
-  const d = document.createElement('div'); d.className = 'tf-row';
-  d.innerHTML = `<span class="${buy?'buy':'sell'}">$${dp}</span><span class="${buy?'buy':'sell'}">${(Math.random()*2+.01).toFixed(3)}</span><span class="g">${new Date().toLocaleTimeString()}</span>`;
-  tf.insertBefore(d, tf.firstChild);
-  if(tf.children.length > 18) tf.removeChild(tf.lastChild);
-}
-for(let i=0;i<7;i++) addTF();
-
-// ── COLLATERAL ────────────────────────────────────────────────
-function setCollateral(tok, el){
-  collateral = tok;
-  document.querySelectorAll('#colBTC,#colMOTO,#colPILL').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  const lbl = document.getElementById('colSymLbl');
-  lbl.textContent = tok;
-  lbl.className = 'fsym'+(tok==='MOTO'?' moto-c':tok==='PILL'?' pill-c':'');
-  if(isConn) document.getElementById('userBal').textContent = fmtBal(bals[tok], tok);
-  calcTrade();
-}
-function fmtBal(v, tok){ return tok==='BTC' ? v.toFixed(4)+' BTC' : Math.floor(v)+' '+tok; }
-
-// ── TRADE CALC ────────────────────────────────────────────────
-function calcTrade(){
-  const m = parseFloat(document.getElementById('marginIn').value)||0;
-  const colUSD = m * prices[collateral];
-  const szUSD = colUSD * lev;
-  const fee = szUSD * .001;
-  const mp = prices[activeMkt];
-  document.getElementById('posSz').textContent = '$'+szUSD.toFixed(2);
-  document.getElementById('entryP').textContent = fmt(mp);
-  document.getElementById('feeP').textContent = fee > 0 ? '$'+fee.toFixed(4) : '—';
-  document.getElementById('colUSD').textContent = colUSD > 0 ? '$'+colUSD.toFixed(2) : '—';
-  if(m > 0){
-    const lr = 1/lev*.95;
-    const lp = tradeSide==='long' ? mp*(1-lr) : mp*(1+lr);
-    document.getElementById('liqP').textContent = fmt(lp);
-  } else {
-    document.getElementById('liqP').textContent = '—';
-  }
-}
-function onLev(v){ lev=parseInt(v); document.getElementById('levN').textContent=v+'×'; calcTrade(); }
-function setLev(v){ document.getElementById('levS').value=v; onLev(v); }
-function setMax(){ if(!isConn){toast('⚠️ Connect wallet first','err');return;} document.getElementById('marginIn').value=bals[collateral].toFixed(collateral==='BTC'?4:0); calcTrade(); }
-function setOT(el){ document.querySelectorAll('.ot').forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
-function setSide(s, el){
-  tradeSide = s;
-  document.querySelectorAll('.st-btn').forEach(b => b.classList.remove('on')); el.classList.add('on');
-  const eb = document.getElementById('execBtn');
-  eb.className = 'exec '+s;
-  eb.textContent = s==='long' ? '⚡ OPEN LONG' : '⚡ OPEN SHORT';
-  calcTrade();
-}
-
-// ── WALLET ───────────────────────────────────────────────────
-async function connectWallet(){
-  const btn = document.getElementById('walletBtn');
-  btn.textContent = 'Connecting...'; btn.disabled = true;
-  await sl(1600);
-  isConn = true;
-  btn.textContent = 'bc1q...4f2a'; btn.classList.add('on'); btn.disabled = false;
-  document.getElementById('userBal').textContent = fmtBal(bals[collateral], collateral);
-  document.getElementById('lpBal').textContent = '0.250 BTC / 1200 MOTO / 8500 PILL';
-  toast('✅ Wallet connected — BTC, MOTO & PILL detected', 'ok');
-}
-
-// ── OPEN POSITION ─────────────────────────────────────────────
-async function openPos(){
-  if(!isConn){ toast('⚠️ Connect wallet first','err'); return; }
-  const m = parseFloat(document.getElementById('marginIn').value);
-  if(!m||m<=0){ toast('⚠️ Enter collateral amount','err'); return; }
-  if(m > bals[collateral]){ toast('⚠️ Insufficient '+collateral+' balance','err'); return; }
-  const btn = document.getElementById('execBtn'), orig = btn.textContent;
-  btn.textContent = '⏳ Confirming...'; btn.disabled = true;
-  await sl(2000);
-  const colUSD = m*prices[collateral], szUSD = colUSD*lev, fee = szUSD*.001;
-  const mp = prices[activeMkt], lr = 1/lev*.95;
-  const lp = tradeSide==='long' ? mp*(1-lr) : mp*(1+lr);
-  positions.push({id:Date.now(), market:activeMkt+'/USDT', sym:activeMkt, side:tradeSide, colTok:collateral, colAmt:m, colUSD, szUSD, entry:mp, liq:lp, pnl:0});
-  bals[collateral] -= m;
-  document.getElementById('posCount').textContent = positions.length;
-  renderPositions();
-  toast(`⚡ ${tradeSide.toUpperCase()} $${szUSD.toFixed(0)} ${activeMkt}/USDT @ ${fmt(mp)}`, 'ok');
-  btn.textContent = orig; btn.disabled = false;
-  document.getElementById('marginIn').value = ''; calcTrade();
-}
-
-function updatePosPnL(){
-  positions.forEach(p => {
-    const mp = prices[p.sym];
-    p.pnl = (p.side==='long' ? (mp-p.entry)/p.entry : (p.entry-mp)/p.entry) * p.szUSD;
-  });
-  if(positions.length > 0) renderPositions();
-}
-
-function renderPositions(){
-  if(positions.length===0){
-    document.getElementById('posBody').innerHTML = '<tr><td colspan="9"><div class="empty"><div class="empty-i">📭</div><div class="empty-t">No open positions.</div></div></td></tr>';
-    return;
-  }
-  document.getElementById('posBody').innerHTML = positions.map(p => {
-    const l = Math.round(p.szUSD/p.colUSD), pg = p.pnl>=0, mp = prices[p.sym];
-    return `<tr><td>${p.market}</td><td><div class="pbadge ${p.side}">${p.side.toUpperCase()} ${l}×</div></td><td>$${p.szUSD.toFixed(0)}</td><td>${p.colAmt.toFixed(p.colTok==='BTC'?4:0)} ${p.colTok}</td><td>${fmt(p.entry)}</td><td>${fmt(mp)}</td><td style="color:var(--red)">${fmt(p.liq)}</td><td style="color:var(--${pg?'green':'red'})">${pg?'+':''}$${p.pnl.toFixed(2)}</td><td><button class="close-btn" onclick="closePos(${p.id})">Close</button></td></tr>`;
+function renderNetworkMap() {
+  document.getElementById('oracle-network').innerHTML = state.oracles.map((o,i) => {
+    const rc = o.rep >= 900 ? 'hi' : o.rep >= 700 ? 'mid' : 'lo';
+    return `<div class="oracle-node active" onclick="showSec(document.querySelectorAll('.nb')[1],'sec-oracles')">
+      <div class="on-hex">${EMOJIS[i]}</div>
+      <div class="on-id">NODE #${String(o.id).padStart(2,'0')}</div>
+      <div class="on-rep ${rc}">REP: ${o.rep}</div>
+      <div class="on-stake">${fmtI(o.stake)} sats</div>
+    </div>`;
   }).join('');
 }
 
-async function closePos(id){
-  const i = positions.findIndex(p => p.id===id); if(i===-1) return;
-  const p = positions[i], fee = p.szUSD*.001;
-  bals[p.colTok] += p.colAmt + (p.pnl-fee)/prices[p.colTok];
-  const hb = document.getElementById('histBody');
-  const r = document.createElement('tr'), pg = p.pnl>=0;
-  r.innerHTML = `<td>${new Date().toLocaleTimeString()}</td><td>${p.market}</td><td><div class="pbadge ${p.side}">${p.side.toUpperCase()}</div></td><td>$${p.szUSD.toFixed(0)}</td><td>${fmt(p.entry)}</td><td>${fmt(prices[p.sym])}</td><td style="color:var(--${pg?'green':'red'})">${pg?'+':''}$${p.pnl.toFixed(2)}</td>`;
-  hb.insertBefore(r, hb.firstChild);
-  positions.splice(i, 1);
-  document.getElementById('posCount').textContent = positions.length;
-  renderPositions();
-  toast(`✅ Closed ${p.market}. PnL: ${pg?'+':''}$${p.pnl.toFixed(2)}`, 'ok');
+function formatPrice(f) {
+  if (f.pair === 'BTC/SATS') return fmtI(f.price) + ' SATS';
+  if (f.pair === 'BTC/USDT') return fmt(f.price) + ' USDT';
+  return f.price.toFixed(4) + ' USDT';
 }
 
-// ── LP ────────────────────────────────────────────────────────
-function setLPCol(tok, el){
-  lpCollateral = tok;
-  document.querySelectorAll('#lpColBTC,#lpColMOTO,#lpColPILL').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  document.getElementById('lpSymLbl').textContent = tok;
-  calcLP();
-}
-function calcLP(){
-  const a = parseFloat(document.getElementById('lpAmt').value)||0;
-  const usd = a * prices[lpCollateral];
-  const shareP = poolUSD > 0 ? (usd/(poolUSD+usd)*100) : 100;
-  document.getElementById('lpShare').textContent = shareP.toFixed(2)+'%';
-  document.getElementById('lpUSDVal').textContent = '$'+usd.toFixed(2);
-  document.getElementById('lpDaily').textContent = '$'+(usd*.124/365).toFixed(4);
-}
-async function addLiq(){
-  const a = parseFloat(document.getElementById('lpAmt').value);
-  if(!a||a<=0){ toast('⚠️ Enter amount','err'); return; }
-  await sl(1400);
-  const usd = a*prices[lpCollateral];
-  const sh = totalSh===0 ? usd*1000 : usd*totalSh/poolUSD;
-  poolUSD+=usd; totalSh+=sh; myLPSh+=sh;
-  poolTokens[lpCollateral]+=a;
-  updateLPUI();
-  toast('✅ Added '+a+' '+lpCollateral+' ($'+usd.toFixed(2)+') to pool','ok');
-  document.getElementById('lpAmt').value='';
-}
-async function remLiq(){
-  const sh = parseFloat(document.getElementById('remSh').value);
-  if(!sh||sh>myLPSh){ toast('⚠️ Insufficient shares','err'); return; }
-  const payUSD = sh/totalSh*poolUSD;
-  poolUSD-=payUSD; totalSh-=sh; myLPSh-=sh;
-  updateLPUI();
-  toast('✅ Removed $'+payUSD.toFixed(2)+' from pool','ok');
-}
-function updateLPUI(){
-  document.getElementById('lpTVL').textContent = '$'+poolUSD.toFixed(2);
-  document.getElementById('srTVL').textContent = '$'+poolUSD.toFixed(2);
-  document.getElementById('mySh').textContent = myLPSh.toFixed(0);
-  const myUSD = totalSh>0 ? myLPSh/totalSh*poolUSD : 0;
-  document.getElementById('myPV').textContent = '$'+myUSD.toFixed(2);
-  document.getElementById('myFE').textContent = '$'+(myUSD*.124/365).toFixed(4);
-  document.getElementById('maxSh').textContent = myLPSh.toFixed(0);
-  document.getElementById('myPct').textContent = (totalSh>0?myLPSh/totalSh*100:0).toFixed(2)+'%';
-  document.getElementById('lpMOTObal').textContent = poolTokens.MOTO.toFixed(0)+' MOTO';
-  document.getElementById('lpPILLbal').textContent = poolTokens.PILL.toFixed(0)+' PILL';
-  document.getElementById('lpBTCbal').textContent = poolTokens.BTC.toFixed(4)+' BTC';
-}
-function setMaxSh(){ document.getElementById('remSh').value = myLPSh.toFixed(0); }
-function setLPTab(t, el){
-  document.querySelectorAll('.lpt').forEach(b=>b.classList.remove('on')); el.classList.add('on');
-  document.getElementById('lp-add').style.display = t==='add'?'block':'none';
-  document.getElementById('lp-remove').style.display = t==='remove'?'block':'none';
+function buildMiniChart(f) {
+  const h = f.history;
+  if (!h.length) return '';
+  const W = 240, H = 40;
+  const min = Math.min(...h) * 0.999;
+  const max = Math.max(...h) * 1.001;
+  const pts = h.map((p,i) => {
+    const x = (i/(h.length-1))*W;
+    const y = H - ((p-min)/(max-min))*H;
+    return x.toFixed(1)+','+y.toFixed(1);
+  }).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%">
+    <polygon points="${pts} ${W},${H} 0,${H}" fill="url(#cg${f.id})" opacity="0.3"/>
+    <polyline points="${pts}" fill="none" stroke="#00B4FF" stroke-width="1.5" opacity="0.7"/>
+  </svg>`;
 }
 
-// ── LEADERBOARD ───────────────────────────────────────────────
-const leaders = [
-  {a:'bc1q...9a4f',mkt:'BTC/USDT',pnl:'+$8,423',wr:'68%',tr:47,vol:'$124K',u:1},
-  {a:'bc1q...2c7d',mkt:'MOTO/USDT',pnl:'+$6,109',wr:'61%',tr:33,vol:'$89K',u:1},
-  {a:'bc1q...5e1b',mkt:'PILL/USDT',pnl:'+$4,832',wr:'59%',tr:28,vol:'$67K',u:1},
-  {a:'bc1q...8g3a',mkt:'BTC/USDT',pnl:'+$3,210',wr:'55%',tr:21,vol:'$44K',u:1},
-  {a:'bc1q...1f9c',mkt:'MOTO/USDT',pnl:'-$412',wr:'41%',tr:19,vol:'$38K',u:0},
-  {a:'bc1q...4d7e',mkt:'PILL/USDT',pnl:'-$1,203',wr:'38%',tr:15,vol:'$29K',u:0},
-];
-document.getElementById('lbBody').innerHTML = leaders.map((l,i) =>
-  `<tr><td><b style="color:var(--orange)">${['🥇','🥈','🥉','4','5','6'][i]}</b></td><td>${l.a}</td><td style="font-family:'JetBrains Mono',monospace;font-size:10px">${l.mkt}</td><td style="color:var(--${l.u?'green':'red'})">${l.pnl}</td><td>${l.wr}</td><td>${l.tr}</td><td>${l.vol}</td></tr>`
-).join('');
-
-// ── NAVIGATION ────────────────────────────────────────────────
-function showPage(p, el){
-  document.querySelectorAll('.page').forEach(x => x.classList.remove('on'));
-  document.getElementById('page-'+p).classList.add('on');
-  document.querySelectorAll('.nl').forEach(x => x.classList.remove('on'));
-  if(el) el.classList.add('on');
+function renderFeeds() {
+  document.getElementById('feed-grid').innerHTML = state.feeds.map(f => {
+    const ch = ((f.price - f.prev) / f.prev * 100);
+    const aggPct = (f.reporters/8*100).toFixed(0);
+    return `<div class="feed-card">
+      <div class="fc-head">
+        <div class="fc-pair">${f.pair}</div>
+        <div class="fc-badge badge-live">● LIVE</div>
+      </div>
+      <div class="fc-price-row">
+        <div class="fc-price" id="fp-${f.id}">${formatPrice(f)}</div>
+        <div class="fc-change ${ch>=0?'pos':'neg'}" id="fc-${f.id}">${(ch>=0?'+':'')+ch.toFixed(2)}%</div>
+      </div>
+      <div class="fc-chart">${buildMiniChart(f)}</div>
+      <div class="fc-agg">
+        <div class="agg-bar"><div class="agg-fill" style="width:${aggPct}%"></div></div>
+        <span class="agg-count">${f.reporters}/8</span>
+        <span class="agg-label">reporters</span>
+      </div>
+      <div class="fc-stats">
+        <div class="fcs"><div class="fcs-l">Feed ID</div><div class="fcs-v blue">#${f.id}</div></div>
+        <div class="fcs"><div class="fcs-l">Rounds</div><div class="fcs-v">${f.rounds}</div></div>
+        <div class="fcs"><div class="fcs-l">Reports</div><div class="fcs-v green">${f.reporters*f.rounds}</div></div>
+      </div>
+      <div class="fc-submit">
+        <input class="fc-input" id="quick-${f.id}" type="number" placeholder="${f.pair} USDT price" step="0.01"/>
+        <button class="fc-btn" onclick="quickSubmit(${f.id})">◈ SUBMIT</button>
+      </div>
+    </div>`;
+  }).join('');
 }
-function switchBtm(t, el){
-  document.querySelectorAll('.bt').forEach(b => b.classList.remove('on')); el.classList.add('on');
-  ['positions','orders','history'].forEach(x => {
-    document.getElementById('btm-'+x).style.display = x===t ? 'block' : 'none';
+
+function renderOracleCards() {
+  document.getElementById('oracle-cards').innerHTML = state.oracles.map((o,i) => {
+    const rc = o.rep >= 900 ? 'hi' : o.rep >= 700 ? 'mid' : 'lo';
+    const col = rc === 'hi' ? 'var(--green)' : rc === 'mid' ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="pbox">
+      <div class="pbox-hdr">
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">${EMOJIS[i]}</span><div class="pbox-title">NODE #${String(o.id).padStart(2,'0')}</div></div>
+        <div class="pbox-badge green">● ACTIVE</div>
+      </div>
+      <div style="padding:14px 18px">
+        <div class="s-row"><span class="s-k">Address</span><span class="s-v" style="font-size:10px">${o.addr}</span></div>
+        <div class="s-row"><span class="s-k">Stake</span><span class="s-v b">${fmtI(o.stake)} sats</span></div>
+        <div style="padding:6px 0">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-m);font-size:10px;margin-bottom:3px">
+            <span style="color:var(--muted)">REPUTATION</span><span style="color:${col}">${o.rep}/1000</span>
+          </div>
+          <div class="rep-bar"><div class="rep-fill ${rc}" style="width:${(o.rep/10).toFixed(0)}%"></div></div>
+        </div>
+        <div class="s-row"><span class="s-k">Total Reports</span><span class="s-v">${fmtI(o.reports)}</span></div>
+        <div class="s-row"><span class="s-k">Rewards Earned</span><span class="s-v g">${fmtI(o.rewards)} sats</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFeedAnalytics() {
+  const el = document.getElementById('feed-analytics');
+  if (!el) return;
+  el.innerHTML = state.feeds.map(f => {
+    const ch = ((f.price - f.prev) / f.prev * 100);
+    return `<div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-family:var(--font-d);font-size:12px;font-weight:600;letter-spacing:1px">${f.pair}</span>
+        <div style="display:flex;gap:16px;font-family:var(--font-m);font-size:11px">
+          <span style="color:var(--text)">${formatPrice(f)}</span>
+          <span style="color:${ch>=0?'var(--green)':'var(--red)'}">${ch>=0?'+':''}${ch.toFixed(2)}%</span>
+          <span style="color:var(--blue)">${f.reporters}/8 reporters</span>
+        </div>
+      </div>
+      <div style="height:5px;background:var(--bg4);border-radius:2px;overflow:hidden">
+        <div style="height:100%;width:${(f.reporters/8*100).toFixed(0)}%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:2px"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderOracleLeaderboard() {
+  const el = document.getElementById('oracle-leaderboard');
+  if (!el) return;
+  const sorted = [...state.oracles].sort((a,b) => b.rep - a.rep);
+  el.innerHTML = sorted.map((o,i) => {
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
+    const rc = o.rep>=900?'g':o.rep>=700?'y':'r';
+    return `<div class="s-row">
+      <span style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:var(--font-m);font-size:12px;width:28px">${medal}</span>
+        <span class="s-k">${o.addr}</span>
+      </span>
+      <span style="display:flex;gap:16px;font-family:var(--font-m);font-size:11px">
+        <span class="s-v ${rc}">REP ${o.rep}</span>
+        <span style="color:var(--text)">${fmtI(o.reports)} reports</span>
+        <span style="color:var(--blue)">${fmtI(o.stake)} sats</span>
+      </span>
+    </div>`;
+  }).join('');
+}
+
+function registerOracle() {
+  const stake = parseInt(document.getElementById('reg-stake').value)||0;
+  if (stake < 1000) { toast('Minimum Stake','Minimum stake is 1,000 sats','red'); return; }
+  if (!state.connected) { toast('Wallet Required','Connect OP_WALLET to register','blue'); return; }
+  state.isRegistered = true; state.myStake = stake; state.myReputation = 100;
+  document.getElementById('oracle-status-badge').textContent = 'REGISTERED ✓';
+  document.getElementById('oracle-status-badge').style.cssText = 'font-family:var(--font-m);font-size:9px;padding:3px 8px;border-radius:3px;background:rgba(0,232,122,.1);color:var(--green);border:1px solid rgba(0,232,122,.25)';
+  document.getElementById('my-oracle-badge').textContent = 'ACTIVE ✓';
+  document.getElementById('my-oracle-badge').style.cssText = 'font-family:var(--font-m);font-size:9px;padding:3px 8px;border-radius:3px;background:rgba(0,232,122,.1);color:var(--green);border:1px solid rgba(0,232,122,.25)';
+  updateMyOracle();
+  addActivity('◈','Oracle registered',`${fmtI(stake)} sats staked · Rep: 100`);
+  toast('Oracle Registered ✓',`Node active. Start submitting USDT prices.`,'green');
+}
+
+function submitPrice() {
+  const feedId = parseInt(document.getElementById('sub-feed').value);
+  const price  = parseFloat(document.getElementById('sub-price').value);
+  if (!price||price<=0) { toast('Enter Price','Enter a valid USDT price','red'); return; }
+  if (!state.connected) { toast('Wallet Required','Connect OP_WALLET','blue'); return; }
+  if (!state.isRegistered) { toast('Not Registered','Register as oracle first','blue'); return; }
+  const f = state.feeds.find(x=>x.id===feedId);
+  f.reporters = Math.min(8,f.reporters+1);
+  state.myReports++; state.myPendingRewards+=10; state.myReputation=Math.min(1000,state.myReputation+1);
+  document.getElementById('sub-price').value = '';
+  updateMyOracle(); renderFeeds();
+  addActivity('📡',`Price: ${f.pair}`,`${price.toFixed(4)} USDT · +10 sats`);
+  toast('Price Submitted ✓',`${f.pair} = ${price.toFixed(4)} USDT · +10 sats reward`,'green');
+  console.log(`[OP_NET] submitPrice(${feedId}, ${price}) → 0x53424D54`);
+}
+
+function quickSubmit(feedId) {
+  const val = parseFloat(document.getElementById('quick-'+feedId)?.value)||0;
+  if (!val) { toast('Enter Price','Enter a USDT price first','red'); return; }
+  if (!state.connected) { toast('Wallet Required','Connect OP_WALLET','blue'); return; }
+  if (!state.isRegistered) { toast('Not Registered','Register as oracle first','blue'); return; }
+  const f = state.feeds.find(x=>x.id===feedId);
+  state.myReports++; state.myPendingRewards+=10;
+  document.getElementById('quick-'+feedId).value = '';
+  updateMyOracle();
+  addActivity('📡',`Price: ${f.pair}`,`${val.toFixed(4)} USDT`);
+  toast('Price Submitted ✓',`${f.pair} = ${val.toFixed(4)} USDT · +10 sats`,'green');
+}
+
+function aggregatePrice() {
+  const feedId = parseInt(document.getElementById('agg-feed').value);
+  const sum    = parseFloat(document.getElementById('agg-sum').value)||0;
+  const count  = parseInt(document.getElementById('agg-count').value)||0;
+  if (!sum||!count) { toast('Missing Data','Enter USDT sum and reporter count','red'); return; }
+  if (!state.connected) { toast('Wallet Required','Connect OP_WALLET','blue'); return; }
+  const avg = sum/count;
+  const f = state.feeds.find(x=>x.id===feedId);
+  f.prev=f.price; f.price=avg; f.rounds++;
+  f.history.push(avg); if(f.history.length>21) f.history.shift();
+  document.getElementById('agg-sum').value=''; document.getElementById('agg-count').value='';
+  renderFeeds(); renderFeedAnalytics();
+  addActivity('⚡',`Aggregated: ${f.pair}`,`${avg.toFixed(4)} USDT · ${count} reporters · Round #${f.rounds}`);
+  toast('Price Aggregated ✓',`${f.pair} = ${avg.toFixed(4)} USDT from ${count} oracles`,'blue');
+}
+
+function claimReward() {
+  if (!state.isRegistered) { toast('Not Registered','Register as oracle first','blue'); return; }
+  if (!state.connected) { toast('Wallet Required','Connect OP_WALLET','blue'); return; }
+  if (state.myPendingRewards<=0) { toast('No Rewards','No pending rewards','red'); return; }
+  const amt = state.myPendingRewards; state.myPendingRewards=0;
+  updateMyOracle();
+  addActivity('💰','Rewards claimed',`${fmtI(amt)} sats`);
+  toast('Rewards Claimed ✓',`${fmtI(amt)} sats sent to wallet`,'green');
+}
+
+function withdrawStake() {
+  if (!state.isRegistered) { toast('Not Registered','Register first','blue'); return; }
+  if (!state.connected) { toast('Wallet Required','Connect OP_WALLET','blue'); return; }
+  const amt = state.myStake; state.myStake=0; state.isRegistered=false;
+  updateMyOracle();
+  addActivity('↩','Stake withdrawn',`${fmtI(amt)} sats returned`);
+  toast('Stake Withdrawn',`${fmtI(amt)} sats returned to wallet`,'blue');
+}
+
+function createFeed() {
+  const name = document.getElementById('feed-name').value.trim();
+  if (!name) { toast('Enter Name','Enter a feed name','red'); return; }
+  if (!state.connected) { toast('Wallet Required','Connect OP_WALLET','blue'); return; }
+  const newId = state.feeds.length+1;
+  state.feeds.push({id:newId,pair:name.toUpperCase(),price:0,prev:0,reporters:0,rounds:0,history:[],stale:false});
+  document.getElementById('feed-name').value='';
+  ['sub-feed','agg-feed'].forEach(sid=>{
+    const sel=document.getElementById(sid);
+    if(sel){const o=document.createElement('option');o.value=newId;o.textContent=`Feed #${newId} — ${name.toUpperCase()}`;sel.appendChild(o);}
   });
-}
-function copyC(){
-  navigator.clipboard.writeText(CONTRACT)
-    .then(()=>toast('📋 Contract copied: '+CONTRACT,'info'))
-    .catch(()=>toast('Contract: '+CONTRACT,'info'));
+  renderFeeds(); renderFeedAnalytics();
+  addActivity('＋',`Feed created: ${name.toUpperCase()}`,`USDT Feed #${newId} deployed to Bitcoin L1`);
+  toast('Feed Created ✓',`${name.toUpperCase()} deployed as USDT Feed #${newId}`,'green');
 }
 
-// ── INIT ──────────────────────────────────────────────────────
-document.getElementById('cTime').textContent = new Date().toLocaleTimeString();
-updateBadge();
-drawChart();
-updateOB();
-setInterval(drawChart, 3000);
-window.addEventListener('resize', drawChart);
+function updateMyOracle() {
+  document.getElementById('pending-rewards').textContent = `${fmtI(state.myPendingRewards)} sats`;
+  document.getElementById('my-reports').textContent = state.myReports;
+  document.getElementById('my-rep').textContent = state.myReputation>0 ? `${state.myReputation}/1000` : '—';
+  document.getElementById('my-stake-val').textContent = `${fmtI(state.myStake)} sats`;
+  if (!state.isRegistered) {
+    document.getElementById('my-oracle-content').innerHTML = `<div style="text-align:center;padding:16px 0;font-family:var(--font-m);font-size:11px;color:var(--muted)"><div style="font-size:24px;margin-bottom:8px;opacity:.3">◈</div>Register to join the oracle network</div>`;
+    return;
+  }
+  const rp = (state.myReputation/1000*100).toFixed(0);
+  const rc = state.myReputation>=900?'hi':state.myReputation>=700?'mid':'lo';
+  document.getElementById('my-oracle-content').innerHTML = `<div style="padding:14px 18px">
+    <div class="s-row"><span class="s-k">Stake</span><span class="s-v b">${fmtI(state.myStake)} sats</span></div>
+    <div style="padding:6px 0">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-m);font-size:10px;margin-bottom:3px">
+        <span style="color:var(--muted)">REPUTATION</span><span style="color:var(--blue)">${state.myReputation}/1000</span>
+      </div>
+      <div class="rep-bar"><div class="rep-fill ${rc}" style="width:${rp}%"></div></div>
+    </div>
+    <div class="s-row"><span class="s-k">Reports</span><span class="s-v">${state.myReports}</span></div>
+    <div class="s-row"><span class="s-k">Pending Rewards</span><span class="s-v g">${fmtI(state.myPendingRewards)} sats</span></div>
+  </div>`;
+}
+
+function addActivity(icon,title,sub) {
+  state.activity.unshift({icon,title,sub});
+  if(state.activity.length>8) state.activity.pop();
+  const html = state.activity.map(a=>`<div class="ai-item">
+    <div class="ai-icon">${a.icon}</div>
+    <div class="ai-text"><div class="ai-title">${a.title}</div><div class="ai-sub">${a.sub}</div></div>
+    <div style="font-family:var(--font-m);font-size:9px;color:var(--muted2);flex-shrink:0;margin-top:2px">now</div>
+  </div>`).join('');
+  document.getElementById('activity-feed').innerHTML = html;
+}
+
+function startAutoActivity() {
+  const events = [
+    () => ['📡','Price: BTC/USDT', (84000+(Math.random()-.5)*800).toFixed(2)+' USDT'],
+    () => ['📡','Price: MOTO/USDT', (0.48+(Math.random()-.5)*.01).toFixed(4)+' USDT'],
+    () => ['⚡','Round aggregated: BTC/USDT', `8 reporters · Round #${state.feeds[0].rounds}`],
+    () => ['📡','Price: PILL/USDT', (0.133+(Math.random()-.5)*.002).toFixed(4)+' USDT'],
+    () => ['💰','Rewards claimed', fmtI(Math.floor(Math.random()*200+100))+' sats'],
+  ];
+  setInterval(()=>{ const e=events[Math.floor(Math.random()*events.length)](); addActivity(e[0],e[1],e[2]); }, 5000);
+}
+
+function startPriceFeed() {
+  setInterval(()=>{
+    state.feeds.forEach(f=>{
+      if(f.pair==='BTC/SATS') return;
+      const vol = f.pair==='BTC/USDT' ? 0.002 : 0.004;
+      f.prev=f.price; f.price*=(1+(Math.random()-.48)*vol);
+      f.history.push(f.price); if(f.history.length>21) f.history.shift();
+      const pe=document.getElementById('fp-'+f.id);
+      if(pe){ pe.textContent=formatPrice(f); const cls=f.price>=f.prev?'flash-up':'flash-dn'; pe.classList.remove('flash-up','flash-dn'); void pe.offsetWidth; pe.classList.add(cls); }
+      const ce=document.getElementById('fc-'+f.id);
+      if(ce){ const ch=((f.price-f.prev)/f.prev*100); ce.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%'; ce.className='fc-change '+(ch>=0?'pos':'neg'); }
+    });
+    document.getElementById('hdr-price').textContent = fmt(state.feeds[0].price);
+    state.btcPrice = state.feeds[0].price;
+  }, 3000);
+}
+
+function startBlock() {
+  setInterval(()=>{ state.block++; document.getElementById('hdr-block').textContent=fmtI(state.block); }, 10000);
+}
+
+function connectWallet() {
+  if(state.connected) return;
+  state.connected=true;
+  const btn=document.getElementById('connect-btn');
+  btn.textContent='bc1p...7x2k ✓'; btn.style.borderColor='var(--green)'; btn.style.color='var(--green)';
+  addActivity('🔗','Wallet connected','OP_WALLET · Bitcoin L1');
+  toast('Wallet Connected ✓','OP_WALLET connected to Bitcoin L1','green');
+}
+
+function showSec(btn,secId) {
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.querySelectorAll('.nav-sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById(secId).classList.add('on');
+}
+
+function swTab(btn,tcId) {
+  const box=btn.closest('.pbox');
+  box.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  box.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(tcId).classList.add('on');
+}
+
+function updateSubmitPreview() {
+  const fid=parseInt(document.getElementById('sub-feed').value);
+  const p=parseFloat(document.getElementById('sub-price').value)||0;
+  const f=state.feeds.find(x=>x.id===fid);
+  document.getElementById('prev-feed').textContent=f?f.pair:'—';
+  document.getElementById('prev-price').textContent=p>0?`${p.toFixed(4)} USDT`:'—';
+}
+
+function updateRegPreview() {
+  const s=parseInt(document.getElementById('reg-stake').value)||0;
+  document.getElementById('reg-prev-stake').textContent=`${fmtI(s)} sats`;
+}
+
+function copyContract() {
+  navigator.clipboard.writeText(CONTRACT).then(()=>toast('Copied ✓',CONTRACT,'blue')).catch(()=>{});
+}
+
+let _tt=null;
+function toast(title,msg,type='blue') {
+  const t=document.getElementById('toast');
+  document.getElementById('t-title').textContent=title;
+  document.getElementById('t-msg').textContent=msg;
+  const clrs={blue:'rgba(0,180,255,.4)',green:'rgba(0,232,122,.4)',red:'rgba(255,61,90,.4)'};
+  t.style.borderColor=clrs[type]||clrs.blue;
+  document.getElementById('t-title').style.color=type==='green'?'var(--green)':type==='red'?'var(--red)':'var(--blue)';
+  t.classList.add('show'); if(_tt) clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),4200);
+}
+
+function fmt(n) { return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtI(n) { return Math.round(n).toLocaleString('en-US'); }
+
+init();
 </script>
 </body>
 </html>
